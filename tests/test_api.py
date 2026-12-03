@@ -35,7 +35,7 @@ def test_extract_endpoint_success():
     resp = client.post(
         "/extract",
         files={'file': ('receipt.jpg', payload, 'image/jpeg')},
-        params={'use_preprocess': True, 'layout_kie': True},
+        params={'use_preprocess': True, 'kie_mode': 'neural'},
     )
     assert resp.status_code == 200
     body = resp.json()
@@ -43,6 +43,7 @@ def test_extract_endpoint_success():
     assert body['preprocess_used'] is True
     assert body['latency_ms'] >= 0.0
     assert 'blur_score' in body['quality']
+    assert 'kie:neural' in body['backend'] or 'kie:rule' in body['backend']
 
 
 def test_extract_rejects_invalid_type_and_bad_bytes():

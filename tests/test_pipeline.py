@@ -5,9 +5,9 @@ import pytest
 import torch
 from pydantic import ValidationError
 
-from src.config import REC_IMG_SIZE, VIETOCR_ONNX_PATH
+from src.config import KIE_PTH_PATH, REC_IMG_SIZE, VIETOCR_ONNX_PATH
 from src.kie import extract_fields_layout, extract_fields_raw, parse_vnd_amount, sort_boxes_reading_order, strip_accents
-from src.kie_model import ReceiptLineKIEModel, decode_neural_predictions, extract_receipt_tensors
+from src.kie_model import NeuralKIEExtractor, ReceiptLineKIEModel, decode_neural_predictions, extract_receipt_tensors
 from src.metrics import compute_cer, compute_exact_match, compute_token_f1, evaluate_predictions
 from src.ocr import ONNXVietOCRCNN
 from src.preprocess import (
@@ -185,3 +185,11 @@ def test_neural_kie_model_forward_and_decode():
     assert fields.address.value == "15 Thái Hà, Đống Đa, Hà Nội"
     assert fields.timestamp.value == "03/12/2026 10:15"
     assert fields.total_amount_vnd == 145000
+
+    # Verify committed trained checkpoint loads cleanly on CPU and predicts valid structured fields
+    if os.path.exists(KIE_PTH_PATH):
+        extractor = NeuralKIEExtractor(weights_path=KIE_PTH_PATH, device='cpu')
+        pred_fields, lines = extractor.extract(boxes, img_w=500, img_h=300)
+        assert len(lines) == 5
+        assert pred_fields.timestamp.value == "03/12/2026 10:15"
+        assert pred_fields.total_amount_vnd == 145000

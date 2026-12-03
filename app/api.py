@@ -29,7 +29,7 @@ def get_pipeline() -> InvoiceOCRPipeline:
 
 
 @app.get("/health", response_model=HealthResponse)
-async def health():
+def health():
     pipe = get_pipeline()
     onnx_ready = os.path.exists(VIETOCR_ONNX_PATH)
     return HealthResponse(

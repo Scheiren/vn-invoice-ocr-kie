@@ -8,4 +8,5 @@ venv/
 Thumbs.db
 cv*.pdf
 data/mcocr/
-weights/
+weights/*
+!weights/kie_line_classifier.pth
