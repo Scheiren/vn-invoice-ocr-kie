@@ -1,6 +1,5 @@
-condition,count,avg_blur_score,avg_glare_ratio,raw_macro_f1,full_macro_f1,raw_macro_em,full_macro_em,full_macro_cer,f1_gain
-clean,128,1058.3,0.0008,0.3029,0.6908,0.1699,0.5176,0.4086,0.3879
-rotated,22,1507.1,0.0004,0.2648,0.5847,0.0909,0.4545,0.62,0.3199
-glare,1,719.0,0.2688,0.1667,0.5,0.0,0.5,0.5,0.3333
-blur,4,71.3,0.0006,0.2208,0.5136,0.1875,0.375,0.5238,0.2928
-low_quality,45,981.2,0.0011,0.2122,0.4276,0.0833,0.2944,0.6486,0.2154
+condition,count,avg_blur_score,avg_glare_ratio,raw_macro_f1,neural_macro_f1,raw_macro_em,neural_macro_em,neural_macro_cer,f1_gain
+clean,282,1113.2,0.0006,0.315,0.7404,0.1773,0.586,0.6831,0.4254
+rotated,26,1181.3,0.0005,0.263,0.6178,0.125,0.4712,0.5544,0.3548
+blur,5,76.0,0.0,0.1704,0.6253,0.0,0.4,0.8807,0.4549
+low_quality,87,974.3,0.0007,0.1924,0.5276,0.0833,0.3764,0.7409,0.3352

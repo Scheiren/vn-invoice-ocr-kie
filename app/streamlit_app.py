@@ -31,14 +31,15 @@ def load_local_pipeline(det_backend, rec_backend):
 st.sidebar.header("Pipeline Settings")
 use_api = st.sidebar.checkbox("Call FastAPI Service", value=bool(API_URL), disabled=not bool(API_URL))
 det_backend = st.sidebar.selectbox("Detector Backend", ['auto', 'paddle', 'opencv'], index=0)
-rec_backend = st.sidebar.selectbox("Recognizer Backend", ['auto', 'vietocr_onnx', 'vietocr'], index=0)
+rec_backend = st.sidebar.selectbox("Recognizer Backend", ['auto', 'vietocr', 'vietocr_onnx'], index=0)
+kie_mode = st.sidebar.selectbox("KIE Mode", ['auto', 'neural', 'rule', 'raw'], index=0)
 
 st.sidebar.subheader("OpenCV Preprocessing")
 use_preprocess = st.sidebar.checkbox("Enable Preprocessing", value=True)
-use_perspective = st.sidebar.checkbox("Perspective Correction", value=True, disabled=not use_preprocess)
+use_perspective = st.sidebar.checkbox("Perspective Correction (opt-in)", value=False, disabled=not use_preprocess)
 use_deskew = st.sidebar.checkbox("Deskew Rotation", value=True, disabled=not use_preprocess)
 use_clahe = st.sidebar.checkbox("CLAHE Glare/Contrast", value=True, disabled=not use_preprocess)
-layout_kie = st.sidebar.checkbox("Layout-aware KIE (uncheck for raw baseline)", value=True)
+layout_kie = kie_mode != 'raw'
 
 # 2. Image input (upload or real Kaggle MC-OCR receipt)
 sample_files = sorted(os.listdir(SAMPLES_IMG_DIR))[:30] if os.path.isdir(SAMPLES_IMG_DIR) else []
@@ -73,6 +74,7 @@ if use_api and API_URL:
         use_deskew=use_deskew,
         use_clahe=use_clahe,
         layout_kie=layout_kie,
+        kie_mode=kie_mode,
     )
     resp = requests.post(
         f"{API_URL}/extract",
@@ -93,6 +95,7 @@ else:
         use_deskew=use_deskew,
         use_clahe=use_clahe,
         layout_kie=layout_kie,
+        kie_mode=None if kie_mode == 'auto' else kie_mode,
     )
 
 # 4. Display extracted 4 MC-OCR fields

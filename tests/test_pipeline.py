@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from src.config import REC_IMG_SIZE, VIETOCR_ONNX_PATH
 from src.kie import extract_fields_layout, extract_fields_raw, parse_vnd_amount, sort_boxes_reading_order, strip_accents
+from src.kie_model import ReceiptLineKIEModel, decode_neural_predictions, extract_receipt_tensors
 from src.metrics import compute_cer, compute_exact_match, compute_token_f1, evaluate_predictions
 from src.ocr import ONNXVietOCRCNN
 from src.preprocess import (
@@ -152,3 +153,35 @@ def test_onnx_vietocr_wrapper_parity(tmp_path):
     with torch.no_grad():
         diff = float((pt_model(dummy) - wrapper(dummy)).abs().max())
     assert diff < 1e-4
+
+
+def test_neural_kie_model_forward_and_decode():
+    boxes = [
+        _box("BIG C DI AN", 20, 20, 220, 42),
+        _box("CTY TNHH EB BINH DUONG", 20, 46, 300, 68),
+        _box("Địa chỉ: 15 Thái Hà, Đống Đa, Hà Nội", 20, 80, 420, 102),
+        _box("Ngày: 03/12/2026 10:15", 20, 120, 260, 142),
+        _box("TỔNG CỘNG: 145.000đ", 20, 220, 280, 242),
+    ]
+    from src.kie import _build_visual_lines
+    grouped = sort_boxes_reading_order(boxes)
+    vlines = _build_visual_lines(boxes)
+    char_ids, layout_feats = extract_receipt_tensors(vlines, grouped, 500, 300)
+
+    model = ReceiptLineKIEModel().eval()
+    with torch.no_grad():
+        logits = model(torch.from_numpy(char_ids).unsqueeze(0), torch.from_numpy(layout_feats).unsqueeze(0))
+    assert logits.shape == (1, len(vlines), 5)
+
+    # Test deterministic decoding with synthetic perfect probabilities (including 2-line SELLER)
+    perfect = np.zeros((5, 5), dtype=np.float32)
+    perfect[0, 1] = 0.95  # SELLER line 1
+    perfect[1, 1] = 0.92  # SELLER line 2
+    perfect[2, 2] = 0.96  # ADDRESS
+    perfect[3, 3] = 0.98  # TIMESTAMP
+    perfect[4, 4] = 0.97  # TOTAL
+    fields = decode_neural_predictions(vlines, perfect)
+    assert fields.seller.value == "BIG C DI AN CTY TNHH EB BINH DUONG"
+    assert fields.address.value == "15 Thái Hà, Đống Đa, Hà Nội"
+    assert fields.timestamp.value == "03/12/2026 10:15"
+    assert fields.total_amount_vnd == 145000

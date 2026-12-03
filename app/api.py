@@ -46,10 +46,11 @@ async def health():
 def extract_invoice(
     file: UploadFile = File(...),
     use_preprocess: bool = Query(True, description="Enable OpenCV preprocessing pipeline"),
-    use_perspective: bool = Query(True, description="Enable 4-point perspective correction"),
+    use_perspective: bool = Query(False, description="Enable 4-point perspective correction (opt-in)"),
     use_deskew: bool = Query(True, description="Enable skew angle correction"),
     use_clahe: bool = Query(True, description="Enable CLAHE glare/contrast normalization"),
-    layout_kie: bool = Query(True, description="Use layout-aware KIE (False = raw-OCR baseline)"),
+    layout_kie: bool = Query(True, description="Use KIE (False = raw-OCR baseline)"),
+    kie_mode: str = Query("auto", description="KIE mode: auto (neural if trained), neural, rule, or raw"),
 ):
     if file.content_type and file.content_type.lower() not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(
@@ -69,6 +70,7 @@ def extract_invoice(
         raise HTTPException(status_code=400, detail="Could not decode image bytes.")
 
     pipe = get_pipeline()
+    chosen_kie = None if kie_mode == "auto" else kie_mode
     return pipe.run(
         img_bgr,
         use_preprocess=use_preprocess,
@@ -76,4 +78,5 @@ def extract_invoice(
         use_deskew=use_deskew,
         use_clahe=use_clahe,
         layout_kie=layout_kie,
+        kie_mode=chosen_kie,
     )

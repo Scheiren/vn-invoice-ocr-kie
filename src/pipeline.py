@@ -1,8 +1,9 @@
+import os
 import time
 import cv2
 import numpy as np
 
-from src.config import DEVICE
+from src.config import DEVICE, KIE_PTH_PATH
 from src.kie import extract_fields_layout, extract_fields_raw
 from src.ocr import TextDetector, TextRecognizer, crop_polygon
 from src.preprocess import compute_blur_score, compute_glare_ratio, preprocess_image
@@ -12,33 +13,42 @@ from src.schemas import ExtractResponse, OCRBox, QualityMetrics
 class InvoiceOCRPipeline:
     """
     Main end-to-end flow:
-      1. OpenCV preprocess (resize, perspective, deskew, CLAHE)
+      1. OpenCV preprocess (resize, CLAHE, deskew; optional perspective)
       2. Text detection (PaddleOCR DBNet ONNX)
       3. Crop polygons & recognize Vietnamese text (VietOCR)
-      4. Layout/rule KIE -> validated Pydantic JSON
+      4. KIE extraction ('neural' PyTorch BiGRU, 'rule' 2D layout/regex, or 'raw' baseline)
     """
 
-    def __init__(self, det_backend='auto', rec_backend='auto', device=DEVICE):
+    def __init__(self, det_backend='auto', rec_backend='auto', kie_mode='auto', device=DEVICE):
         self.device = device
         self.detector = TextDetector(backend=det_backend, use_gpu=(device == 'cuda'))
         self.recognizer = TextRecognizer(backend=rec_backend, device=device)
 
+        self.neural_kie = None
+        if kie_mode == 'neural' or (kie_mode == 'auto' and os.path.exists(KIE_PTH_PATH)):
+            from src.kie_model import NeuralKIEExtractor
+            self.neural_kie = NeuralKIEExtractor(weights_path=KIE_PTH_PATH, device=device)
+            self.default_kie_mode = 'neural'
+        else:
+            self.default_kie_mode = 'rule'
+
     @property
     def backend_label(self):
-        return f"det:{self.detector.backend}+rec:{self.recognizer.backend}"
+        return f"det:{self.detector.backend}+rec:{self.recognizer.backend}+kie:{self.default_kie_mode}"
 
     def run(
         self,
         img_bgr,
         use_preprocess=True,
-        use_perspective=True,
+        use_perspective=False,
         use_deskew=True,
         use_clahe=True,
         layout_kie=True,
+        kie_mode=None,
     ) -> ExtractResponse:
         start_time = time.perf_counter()
 
-        # 1. Preprocess image (or keep raw image when running raw baseline)
+        # 1. Preprocess image (default: CLAHE + deskew; perspective opt-in)
         if use_preprocess:
             work_img, quality_info = preprocess_image(
                 img_bgr,
@@ -55,13 +65,13 @@ class InvoiceOCRPipeline:
                 'perspective_corrected': False,
             }
 
+        img_h, img_w = work_img.shape[:2]
+
         # 2. Detect text boxes
         detected_boxes = self.detector.detect(work_img)
 
         # 3. Crop valid boxes and recognize text in one batch
-        valid_quads = []
-        det_scores = []
-        crops = []
+        valid_quads, det_scores, crops = [], [], []
         for quad, det_score in detected_boxes:
             crop = crop_polygon(work_img, quad)
             if crop is not None and crop.shape[0] >= 6 and crop.shape[1] >= 8:
@@ -75,16 +85,18 @@ class InvoiceOCRPipeline:
         for quad, det_score, (text, rec_conf) in zip(valid_quads, det_scores, rec_outputs):
             if not text:
                 continue
-            combined_conf = round(0.3 * det_score + 0.7 * rec_conf, 4)
-            combined_conf = min(1.0, max(0.0, combined_conf))
+            combined_conf = min(1.0, max(0.0, round(0.3 * det_score + 0.7 * rec_conf, 4)))
             ocr_boxes.append(OCRBox(bbox=quad, text=text, confidence=combined_conf))
 
-        # 4. Extract 4 invoice fields (layout KIE vs raw baseline)
-        if layout_kie:
-            fields, raw_lines = extract_fields_layout(ocr_boxes)
-        else:
+        # 4. Extract 4 invoice fields (neural BiGRU vs layout/rule vs raw baseline)
+        active_mode = kie_mode or (self.default_kie_mode if layout_kie else 'raw')
+        if active_mode == 'neural' and self.neural_kie is not None:
+            fields, raw_lines = self.neural_kie.extract(ocr_boxes, img_w, img_h)
+        elif active_mode == 'raw' or not layout_kie:
             raw_lines = [box.text for box in ocr_boxes]
             fields = extract_fields_raw(raw_lines)
+        else:
+            fields, raw_lines = extract_fields_layout(ocr_boxes)
 
         latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
 

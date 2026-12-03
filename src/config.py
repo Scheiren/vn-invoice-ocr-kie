@@ -21,6 +21,12 @@ RESULTS_DIR = os.path.join(BASE_DIR, 'results')
 
 VIETOCR_ONNX_PATH = os.path.join(ONNX_DIR, 'vietocr_cnn.onnx')
 VIETOCR_CFG_PATH = os.path.join(WEIGHTS_DIR, 'vietocr_vgg_seq2seq.yml')
+KIE_PTH_PATH = os.path.join(WEIGHTS_DIR, 'kie_line_classifier.pth')
+OCR_CACHE_PATH = os.path.join(MCOCR_DIR, 'ocr_cache.json')
+
+# Train / Val / Held-out Test split sizes across all 947 valid 4-field MC-OCR receipts
+TRAIN_SPLIT_SIZE = 447
+VAL_SPLIT_SIZE = 100  # Remaining 400 receipts form the strictly held-out test split
 
 
 def set_seed(sd=SEED):
@@ -33,3 +39,9 @@ def set_seed(sd=SEED):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
     os.environ['PYTHONHASHSEED'] = str(sd)
+
+
+def seed_worker(w_id):
+    w_sd = torch.initial_seed() % (2 ** 32)
+    random.seed(w_sd)
+    np.random.seed(w_sd)
