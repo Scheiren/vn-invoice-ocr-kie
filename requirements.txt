@@ -1,0 +1,38 @@
+# Core CV & Deep Learning
+numpy>=1.26.0
+pandas>=2.1.0
+opencv-python-headless>=4.9.0
+pillow>=10.2.0
+torch>=2.2.0
+torchvision>=0.17.0
+matplotlib>=3.8.0
+PyYAML>=6.0
+
+# OCR Engines & ONNX Runtime
+rapidocr-onnxruntime>=1.2.0
+onnx>=1.16.0
+onnxruntime>=1.18.0
+einops>=0.8.0
+gdown>=5.0.0
+pyclipper>=1.3.0
+shapely>=2.0.0
+
+# Dataset download
+kagglehub>=1.0.0
+
+# API, Validation & UI
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+pydantic>=2.7.0
+streamlit>=1.38.0
+requests>=2.32.0
+httpx>=0.27.0
+
+# Testing
+pytest>=8.0.0
+
+# Install VietOCR without legacy numpy<2 imgaug pin:
+# pip install --no-deps vietocr
+# Optional VLM baseline:
+# transformers>=4.44.0

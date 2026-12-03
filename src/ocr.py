@@ -1,0 +1,229 @@
+import os
+import cv2
+import numpy as np
+import torch
+import yaml
+from PIL import Image
+
+from src.config import DEVICE, VIETOCR_CFG_PATH, VIETOCR_ONNX_PATH
+from src.preprocess import order_quad_points
+
+MIN_BOX_W = 14
+MIN_BOX_H = 10
+
+
+class VietOCRCNNExport(torch.nn.Module):
+    """ONNX-safe wrapper around VietOCR VGG backbone (avoids negative perm in transpose(-1, 0))."""
+
+    def __init__(self, vgg_backbone):
+        super().__init__()
+        self.features = vgg_backbone.features
+        self.last_conv_1x1 = vgg_backbone.last_conv_1x1
+
+    def forward(self, x):
+        conv = self.features(x)
+        conv = self.last_conv_1x1(conv)       # (B, 256, H', W')
+        conv = conv.permute(0, 1, 3, 2)       # (B, 256, W', H') matching VietOCR Vgg.forward
+        conv = conv.flatten(2)                # (B, 256, W'*H')
+        return conv.permute(2, 0, 1)          # (W'*H', B, 256)
+
+
+class ONNXVietOCRCNN(torch.nn.Module):
+    """Drop-in ONNX Runtime CPU replacement for VietOCR's PyTorch VGG19 CNN encoder."""
+
+    def __init__(self, onnx_path):
+        super().__init__()
+        import onnxruntime as ort
+
+        opts = ort.SessionOptions()
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        self.session = ort.InferenceSession(
+            onnx_path, sess_options=opts, providers=['CPUExecutionProvider']
+        )
+        self.input_name = self.session.get_inputs()[0].name
+
+    def forward(self, x):
+        inp = x.detach().cpu().numpy().astype(np.float32)
+        out = self.session.run(None, {self.input_name: inp})[0]
+        return torch.from_numpy(out).to(x.device)
+
+
+def crop_polygon(img, quad):
+    """Warp a 4-point text box into a clean horizontal crop for text recognition."""
+    pts = order_quad_points(quad)
+    tl, tr, br, bl = pts
+
+    crop_w = int(max(np.linalg.norm(tr - tl), np.linalg.norm(br - bl)))
+    crop_h = int(max(np.linalg.norm(tr - br), np.linalg.norm(tl - bl)))
+    if crop_w < 8 or crop_h < 6:
+        return None
+
+    dst = np.array(
+        [[0, 0], [crop_w - 1, 0], [crop_w - 1, crop_h - 1], [0, crop_h - 1]],
+        dtype=np.float32,
+    )
+    matrix = cv2.getPerspectiveTransform(pts, dst)
+    crop = cv2.warpPerspective(
+        img, matrix, (crop_w, crop_h),
+        flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+
+    if crop.shape[0] > crop.shape[1] * 1.6:
+        crop = cv2.rotate(crop, cv2.ROTATE_90_COUNTERCLOCKWISE)
+    return crop
+
+
+def detect_lines_opencv(img):
+    """Simple OpenCV fallback detector using adaptive threshold + horizontal dilation."""
+    h, w = img.shape[:2]
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+
+    binary = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 21, 12
+    )
+    cleaned = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+
+    kernel_w = max(15, int(w * 0.045))
+    dilate_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (kernel_w, 2))
+    connected = cv2.dilate(cleaned, dilate_kernel, iterations=1)
+
+    contours, _ = cv2.findContours(connected, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    boxes = []
+    for cnt in contours:
+        x, y, bw, bh = cv2.boundingRect(cnt)
+        if bw < MIN_BOX_W or bh < MIN_BOX_H:
+            continue
+        if bh > h * 0.25 or (bw > w * 0.98 and bh > h * 0.15):
+            continue
+
+        ink_density = float((cleaned[y:y + bh, x:x + bw] > 0).mean())
+        if ink_density < 0.03:
+            continue
+
+        quad = [
+            [float(x), float(y)],
+            [float(x + bw), float(y)],
+            [float(x + bw), float(y + bh)],
+            [float(x), float(y + bh)],
+        ]
+        score = round(min(0.99, 0.70 + ink_density), 4)
+        boxes.append((quad, score))
+
+    boxes.sort(key=lambda item: (item[0][0][1], item[0][0][0]))
+    return boxes
+
+
+class TextDetector:
+    """Text detector: uses PaddleOCR PP-OCRv4 DBNet ONNX (via RapidOCR) with OpenCV fallback."""
+
+    def __init__(self, backend='auto', use_gpu=False):
+        self.use_gpu = use_gpu
+        self.rapid_det = None
+        self.paddle_ocr = None
+        self.backend = self._init_backend(backend)
+
+    def _init_backend(self, backend):
+        if backend in ('paddle', 'auto'):
+            try:
+                from rapidocr_onnxruntime import RapidOCR
+                self.rapid_det = RapidOCR().text_detector
+                return 'paddle_onnx'
+            except Exception:
+                pass
+            try:
+                from paddleocr import PaddleOCR
+                self.paddle_ocr = PaddleOCR(
+                    use_angle_cls=False, lang='vi', det=True, rec=False, use_gpu=self.use_gpu
+                )
+                return 'paddle'
+            except Exception:
+                if backend == 'paddle':
+                    raise
+
+        return 'opencv'
+
+    def detect(self, img):
+        if self.backend == 'paddle_onnx':
+            raw_boxes, _ = self.rapid_det(img)
+            if raw_boxes is None or len(raw_boxes) == 0:
+                return []
+            results = []
+            for poly in raw_boxes:
+                quad = [[float(pt[0]), float(pt[1])] for pt in poly]
+                results.append((quad, 0.95))
+            return results
+
+        if self.backend == 'paddle':
+            res = self.paddle_ocr.ocr(img, det=True, rec=False, cls=False)
+            if not res or not res[0]:
+                return []
+            results = []
+            for poly in res[0]:
+                quad = [[float(pt[0]), float(pt[1])] for pt in poly]
+                results.append((quad, 0.95))
+            return results
+
+        return detect_lines_opencv(img)
+
+
+class TextRecognizer:
+    """
+    Vietnamese text recognizer powered by VietOCR (vgg_seq2seq).
+    Backends:
+      - 'vietocr_onnx': uses exported VietOCR VGG19 CNN in ONNX Runtime CPU + Seq2Seq decoder
+      - 'vietocr':      runs full PyTorch VietOCR on GPU or CPU
+      - 'auto':         uses 'vietocr_onnx' on CPU when vietocr_cnn.onnx exists, else 'vietocr'
+    """
+
+    def __init__(
+        self,
+        backend='auto',
+        device=DEVICE,
+        vietocr_model='vgg_seq2seq',
+        onnx_path=VIETOCR_ONNX_PATH,
+    ):
+        self.device = device
+        self.vietocr_model = vietocr_model
+        self.onnx_path = onnx_path
+
+        self.vietocr = self._load_vietocr()
+        # Keep hybrid ONNX CNN opt-in ('vietocr_onnx'): isolated CNN is 1.2-1.3x faster on CPU,
+        # but hybrid ORT-CNN + PyTorch-Seq2Seq adds thread contention end-to-end.
+        if backend == 'vietocr_onnx' and os.path.exists(onnx_path):
+            self.vietocr.model.cnn = ONNXVietOCRCNN(onnx_path)
+            self.backend = 'vietocr_onnx'
+        else:
+            self.backend = 'vietocr'
+
+    def _load_vietocr(self):
+        from vietocr.tool.config import Cfg
+        from vietocr.tool.predictor import Predictor
+
+        if os.path.exists(VIETOCR_CFG_PATH):
+            with open(VIETOCR_CFG_PATH, encoding='utf-8') as f:
+                cfg = Cfg(yaml.safe_load(f))
+        else:
+            cfg = Cfg.load_config_from_name(self.vietocr_model)
+            cfg['cnn']['pretrained'] = False
+
+        cfg['device'] = self.device
+        return Predictor(cfg)
+
+    def recognize_batch(self, crops_bgr):
+        """Recognize a batch of BGR cropped text lines -> list of (text, confidence)."""
+        if not crops_bgr:
+            return []
+
+        pil_images = []
+        for crop in crops_bgr:
+            rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+            pil_images.append(Image.fromarray(rgb))
+
+        texts, probs = self.vietocr.predict_batch(pil_images, return_prob=True)
+
+        results = []
+        for text, prob in zip(texts, probs):
+            results.append((str(text).strip(), round(float(prob), 4)))
+        return results
