@@ -72,6 +72,7 @@ Backend: `det:paddle_onnx` (RapidOCR CPU) + `rec:vietocr` (`vgg_seq2seq` on RTX 
 - **2D Layout & Rule KIE** drives most of the accuracy gain (**+0.310 Macro F1**: `0.2760 -> 0.5857`), while **OpenCV preprocessing** adds **+0.031 F1** (`0.5857 -> 0.6167` with CLAHE alone; `0.6154` full).
 - **Per-field F1 (`full_pipeline`):** **Timestamp** `0.7618` | **Total** `0.7050` | **Address** `0.6015` | **Seller** `0.3933`.
 - Unconditional `+perspective` slightly degrades CER (`0.4900 -> 0.5411`) when cluttered backgrounds cause bad contour crops, while `+clahe` gives the cleanest accuracy and latency balance.
+- *Note on CER:* CER uses standard uncapped `edit_distance / len(target)`, so multi-line or noisy `seller` predictions (`Seller CER = 1.06`) can exceed `1.0` and pull Macro CER upward.
 
 ![Preprocessing Ablation](results/ablation.png)
 

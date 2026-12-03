@@ -172,9 +172,8 @@ class TextRecognizer:
     """
     Vietnamese text recognizer powered by VietOCR (vgg_seq2seq).
     Backends:
-      - 'vietocr_onnx': uses exported VietOCR VGG19 CNN in ONNX Runtime CPU + Seq2Seq decoder
-      - 'vietocr':      runs full PyTorch VietOCR on GPU or CPU
-      - 'auto':         uses 'vietocr_onnx' on CPU when vietocr_cnn.onnx exists, else 'vietocr'
+      - 'vietocr' / 'auto': runs PyTorch VietOCR on GPU or CPU (default, faster end-to-end)
+      - 'vietocr_onnx':     opt-in hybrid mode running VietOCR VGG19 CNN in ONNX Runtime CPU + PyTorch Seq2Seq
     """
 
     def __init__(

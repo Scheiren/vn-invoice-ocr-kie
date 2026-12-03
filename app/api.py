@@ -43,7 +43,7 @@ async def health():
 
 
 @app.post("/extract", response_model=ExtractResponse)
-async def extract_invoice(
+def extract_invoice(
     file: UploadFile = File(...),
     use_preprocess: bool = Query(True, description="Enable OpenCV preprocessing pipeline"),
     use_perspective: bool = Query(True, description="Enable 4-point perspective correction"),
@@ -57,7 +57,7 @@ async def extract_invoice(
             detail=f"Unsupported file type: {file.content_type}. Upload JPEG, PNG, or WEBP.",
         )
 
-    raw_bytes = await file.read()
+    raw_bytes = file.file.read()
     if not raw_bytes:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
     if len(raw_bytes) > MAX_UPLOAD_BYTES:
