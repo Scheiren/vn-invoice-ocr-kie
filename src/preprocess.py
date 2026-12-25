@@ -1,12 +1,40 @@
+import io
 import cv2
 import numpy as np
+from PIL import Image, ImageOps
 
 # OpenCV preprocessing thresholds
 MAX_IMG_SIDE = 1280
+MAX_IMAGE_PIXELS = 40_000_000  # 40 MP guard against decompression bombs
 MIN_CONTOUR_AREA_RATIO = 0.20
 MAX_SKEW_DEG = 25.0
 MIN_SKEW_DEG = 0.8
 GLARE_PIXEL_THRESH = 248
+
+
+def decode_image_bytes(raw_bytes: bytes, max_pixels: int = MAX_IMAGE_PIXELS) -> np.ndarray:
+    """
+    Decode raw image bytes to BGR ndarray while honoring EXIF orientation
+    (for mobile camera photos) and rejecting decompression bombs.
+    """
+    if not raw_bytes:
+        raise ValueError("Uploaded file is empty.")
+
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as pil_img:
+            if pil_img.width <= 0 or pil_img.height <= 0:
+                raise ValueError("Image has invalid dimensions.")
+            if pil_img.width * pil_img.height > max_pixels:
+                raise ValueError(
+                    f"Image resolution ({pil_img.width}x{pil_img.height}) exceeds {max_pixels:,} pixel limit."
+                )
+            pil_img = ImageOps.exif_transpose(pil_img)
+            rgb = pil_img.convert("RGB")
+            return cv2.cvtColor(np.array(rgb), cv2.COLOR_RGB2BGR)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("Could not decode image bytes.") from exc
 
 
 def resize_max_side(img, max_side=MAX_IMG_SIDE):
@@ -17,8 +45,8 @@ def resize_max_side(img, max_side=MAX_IMG_SIDE):
         return img
 
     scale = max_side / float(longest)
-    new_w = int(w * scale)
-    new_h = int(h * scale)
+    new_w = max(1, int(round(w * scale)))
+    new_h = max(1, int(round(h * scale)))
     return cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_AREA)
 
 
@@ -119,6 +147,9 @@ def estimate_skew_angle(img):
             dy = int(y2) - int(y1)
             if abs(dx) < 10:
                 continue
+            # Canonicalize left-to-right so right-to-left segments are not dropped near ±180 deg
+            if dx < 0:
+                dx, dy = -dx, -dy
             angle = np.degrees(np.arctan2(dy, dx))
             if -MAX_SKEW_DEG <= angle <= MAX_SKEW_DEG:
                 angles.append(angle)

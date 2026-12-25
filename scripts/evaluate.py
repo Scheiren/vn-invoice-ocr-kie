@@ -8,22 +8,39 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from src.config import FIELD_NAMES, MCOCR_CSV, MCOCR_IMG_DIR, RESULTS_DIR, SEED, set_seed
-from src.kie import extract_fields_layout, extract_fields_raw
+from src.config import (
+    FIELD_NAMES,
+    MCOCR_CSV,
+    MCOCR_IMG_DIR,
+    RESULTS_DIR,
+    SEED,
+    TRAIN_SPLIT_SIZE,
+    VAL_SPLIT_SIZE,
+    set_seed,
+)
+from src.kie import extract_fields_raw
 from src.metrics import compute_cer, compute_exact_match, evaluate_predictions, load_mcocr_csv
 from src.pipeline import InvoiceOCRPipeline
 
-DEV_SPLIT_SIZE = 147  # Reserved for rule inspection; headline metrics use strictly held-out test split
-
 
 def get_held_out_split(all_records, split='test', limit=200):
-    """Deterministic, leak-free split of valid 4-field MC-OCR receipts."""
+    """
+    Deterministic, leak-free split aligned with scripts/build_ocr_cache.py and train_kie.py:
+      - train: [0 : TRAIN_SPLIT_SIZE]
+      - val / dev: [TRAIN_SPLIT_SIZE : TRAIN_SPLIT_SIZE + VAL_SPLIT_SIZE]
+      - test: [TRAIN_SPLIT_SIZE + VAL_SPLIT_SIZE :] (400 strictly held-out receipts)
+    """
     shuffled = list(all_records)
     random.Random(SEED).shuffle(shuffled)
 
-    dev_records = shuffled[:DEV_SPLIT_SIZE]
-    test_records = shuffled[DEV_SPLIT_SIZE:]
-    chosen = dev_records if split == 'dev' else test_records
+    val_end = TRAIN_SPLIT_SIZE + VAL_SPLIT_SIZE
+    if split == 'train':
+        chosen = shuffled[:TRAIN_SPLIT_SIZE]
+    elif split in ('val', 'dev'):
+        chosen = shuffled[TRAIN_SPLIT_SIZE:val_end]
+    else:
+        chosen = shuffled[val_end:]
+
     if limit and limit < len(chosen):
         return chosen[:limit]
     return chosen
@@ -201,10 +218,11 @@ def main():
     parser = argparse.ArgumentParser(description='Evaluate OCR & KIE ablations on held-out Kaggle MC-OCR 2021.')
     parser.add_argument('--csv', default=MCOCR_CSV)
     parser.add_argument('--img-dir', default=MCOCR_IMG_DIR)
-    parser.add_argument('--split', choices=['dev', 'test'], default='test')
+    parser.add_argument('--split', choices=['train', 'val', 'dev', 'test'], default='test')
     parser.add_argument('--limit', type=int, default=200, help='Number of receipts from split (0 = all in split)')
     parser.add_argument('--det-backend', default='auto')
     parser.add_argument('--rec-backend', default='auto')
+    parser.add_argument('--kie-mode', choices=['auto', 'neural', 'rule'], default='rule')
     args = parser.parse_args()
 
     set_seed(SEED)
@@ -212,7 +230,11 @@ def main():
 
     all_records = load_mcocr_csv(args.csv, img_dir=args.img_dir, require_all_fields=True)
     records = get_held_out_split(all_records, split=args.split, limit=args.limit)
-    pipeline = InvoiceOCRPipeline(det_backend=args.det_backend, rec_backend=args.rec_backend)
+    pipeline = InvoiceOCRPipeline(
+        det_backend=args.det_backend,
+        rec_backend=args.rec_backend,
+        kie_mode=args.kie_mode,
+    )
     print(
         f"Evaluating split='{args.split}' ({len(records)} held-out receipts / {len(all_records)} total) "
         f"| backend: {pipeline.backend_label}",

@@ -60,6 +60,13 @@ def run_ocr_once(img_bgr, detector, recognizer, use_preprocess=True):
     return {'width': w, 'height': h, 'quality': q_info, 'boxes': boxes, 'latency_ms': latency_ms}
 
 
+def _save_cache_atomic(cache: dict, path: str) -> None:
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, 'w', encoding='utf-8') as f:
+        json.dump(cache, f, ensure_ascii=False)
+    os.replace(tmp_path, path)
+
+
 def main():
     set_seed(SEED)
     all_records = load_mcocr_csv(MCOCR_CSV, img_dir=MCOCR_IMG_DIR, require_all_fields=True)
@@ -101,13 +108,11 @@ def main():
             cache[img_id] = entry
 
             if len(cache) % 50 == 0:
-                with open(OCR_CACHE_PATH, 'w', encoding='utf-8') as f:
-                    json.dump(cache, f, ensure_ascii=False)
+                _save_cache_atomic(cache, OCR_CACHE_PATH)
                 elapsed = time.perf_counter() - t_start
                 print(f"Cached {len(cache)}/{len(all_records)} receipts ({split_name} {idx}/{len(recs)}) | elapsed: {elapsed:.1f}s", flush=True)
 
-    with open(OCR_CACHE_PATH, 'w', encoding='utf-8') as f:
-        json.dump(cache, f, ensure_ascii=False)
+    _save_cache_atomic(cache, OCR_CACHE_PATH)
     print(f"Done! Saved OCR cache for {len(cache)} receipts -> {OCR_CACHE_PATH}", flush=True)
 
 

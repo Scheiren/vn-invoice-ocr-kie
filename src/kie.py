@@ -1,4 +1,5 @@
 import re
+import statistics
 import unicodedata
 from typing import List, Tuple
 
@@ -9,25 +10,33 @@ TIMESTAMP_PATTERNS = [
     r'\b\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4}[\s\-_,]+\d{1,2}:\d{2}(?::\d{2})?\b',
     r'\b\d{4}[/\-\.]\d{1,2}[/\-\.]\d{1,2}[\s\-_,]+\d{1,2}:\d{2}(?::\d{2})?\b',
     r'\b\d{1,2}:\d{2}(?::\d{2})?[\s\-_,]+\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4}\b',
+    r'\bng[aà]y\s+\d{1,2}\s+th[aá]ng\s+\d{1,2}\s+n[aă]m\s+\d{2,4}\b',
     r'\b\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4}\b',
 ]
 MONEY_PATTERN = re.compile(
-    r'(?<!\d)(\d{1,3}(?:[.,]\d{3})+|\d{4,8})(?:\s*(?:đ|d|vnd|vnđ))?(?!\d)',
+    r'(?<![\d.,])([1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{0,2}(?:\s(?:000|500))+(?![.,]\d)|[1-9]\d{3,7})(?:\s*(?:đ|d|vnd|vnđ))?(?!\d)',
     re.IGNORECASE,
 )
+BARCODE_PATTERN = re.compile(r'\b\d{8,}\b')
 
 # Keyword rules (matched on accent-stripped lowercase text)
 TOTAL_STRONG = (
     'tong thanh toan', 'tong cong thanh toan', 'tong tien thanh toan',
+    'tong tien phai t.toan', 'phai t.toan', 't.toan',
     'thanh toan', 'tong cong', 'tong tien', 'tong so tien', 'cong tien',
+    'cong phai tra', 'so tien thanh toan',
     'total', 'grand total', 'phai thanh toan', 'khach phai tra', 'phai tra',
 )
-TOTAL_WEAK = ('thanh tien', 'cong tien hang', 'tam tinh', 'subtotal', 'tong:')
-TOTAL_EXCLUDE = (
-    'tien khach dua', 'tien khach tra', 'khach dua', 'tien thua', 'tien mat',
-    'tien tra lai', 'chiet khau', 'giam gia', 'thue', 'vat', 'change', 'cash',
+TOTAL_WEAK = ('thanh tien', 'cong tien hang', 'tong tien hang', 'tam tinh', 'subtotal', 'tong:')
+TOTAL_HARD_EXCLUDE = (
+    'tien khach dua', 'tien khach tra', 'khach dua', 'tien thua',
+    'tien tra lai', 'chiet khau', 'giam gia', 'thue', 'vat', 'change',
     'discount', 'diem', 'tich luy', 'ma the', 'so gd', 'sdt', 'dt:', 'hotline',
+    'phieu thanh toan', 'hoa don thanh toan', 'hinh thuc thanh toan',
+    'phuong thuc thanh toan', 'so tai khoan', 'stk:', 'stk ', 'mst:', 'mst ',
 )
+TOTAL_SOFT_EXCLUDE = ('tien mat', 'cash')
+TOTAL_EXCLUDE = TOTAL_HARD_EXCLUDE + TOTAL_SOFT_EXCLUDE
 ADDRESS_STRONG_KWS = (
     'dia chi', 'dia ch:', 'd/c', 'dc:', 'duong ', 'pho ', 'phuong ', 'p.',
     'quan ', 'q.', 'huyen ', 'xa ', 'thon ', 'cho ', 'ngo ', 'hem ', 'to ',
@@ -38,12 +47,19 @@ ADDRESS_CITY_KWS = (
     'long bien', 'cau giay', 'dong da', 'ha dong', 'thanh xuan',
     'binh thanh', 'go vap', 'tan binh',
 )
-SELLER_NOISE = (
-    'hoa don', 'phieu thanh toan', 'phieu tinh tien', 'bien lai', 'receipt',
-    'invoice', 'mst', 'ma so thue', 'dien thoai', 'dt:', 'sdt', 'tel',
-    'hotline', 'website', 'www.', 'ngay', 'gio', 'thu ngan', 'so hd', 'so gd',
-    'ban so', 'kiosk', 'cam on', 'chao mung',
+WATERMARK_NOISE = (
+    'chup bang', 'shot on', 'galaxy m', 'galaxy a', 'galaxy s', 'redmi note',
+    'xiaomi', 'ai quad camera', 'triple camera',
 )
+CONTACT_NOISE = (
+    'mst', 'ma so thue', 'dien thoai', 'dt:', 'dt ', 'sdt', 'tel', 'hotline', 'website', 'www.',
+)
+SELLER_NOISE = (
+    'hoa don', 'hoa on', 'ban hang', 'ban hang', 'phieu thanh toan', 'phieu tinh tien',
+    'bien lai', 'receipt', 'invoice',
+    'ngay', 'gio', 'thu ngan', 'so hd', 'so gd',
+    'ban so', 'kiosk', 'cam on', 'chao mung',
+) + CONTACT_NOISE + WATERMARK_NOISE
 
 
 def strip_accents(text):
@@ -54,19 +70,49 @@ def strip_accents(text):
     return ''.join(chars).lower()
 
 
+def is_item_or_barcode_line(text: str) -> bool:
+    """Detect product/barcode/price table lines so they are not mistaken for store headers."""
+    if BARCODE_PATTERN.search(text):
+        return True
+    if '/kg' in text.lower() or '/hop' in strip_accents(text):
+        return True
+    # Multiple prices on one line (e.g. "UnitPrice Qty Total") strongly indicates an item row
+    if len(MONEY_PATTERN.findall(text)) >= 2:
+        return True
+    return False
+
+
 def parse_vnd_amount(text):
     """Extract rightmost valid VND amount from a line -> (int_amount, raw_string) or None."""
-    matches = MONEY_PATTERN.findall(text)
+    # Strip date/time substrings first so years like 2020/2026 are never parsed as VND amounts
+    cleaned = text
+    for pat in TIMESTAMP_PATTERNS:
+        cleaned = re.sub(pat, ' ', cleaned)
+
+    matches = list(MONEY_PATTERN.finditer(cleaned))
     if not matches:
         return None
 
-    raw_amount = matches[-1]
-    digits = re.sub(r'[^\d]', '', raw_amount)
-    if not digits:
-        return None
+    for match in reversed(matches):
+        raw_amount = match.group(1)
+        full_token = match.group(0)
+        digits = re.sub(r'[^\d]', '', raw_amount)
+        if not digits:
+            continue
 
-    value = int(digits)
-    if 1000 <= value <= 500_000_000:
+        value = int(digits)
+        if not (1000 <= value <= 500_000_000):
+            continue
+
+        # Reject bare 4-digit calendar years (e.g. "2021", "2026") lacking separators/currency
+        has_sep_or_unit = (
+            '.' in raw_amount
+            or ',' in raw_amount
+            or len(full_token.strip()) > len(raw_amount)
+        )
+        if not has_sep_or_unit and 1990 <= value <= 2035 and value % 500 != 0:
+            continue
+
         return value, raw_amount
     return None
 
@@ -89,40 +135,49 @@ def sort_boxes_reading_order(boxes: List[OCRBox]) -> List[List[OCRBox]]:
         x_left, y_center, height = _box_position(box.bbox)
         items.append((box, x_left, y_center, height))
 
+    if not items:
+        return []
+
+    # Cap outlier heights relative to median so one tall/vertical box cannot swallow the whole receipt
+    median_h = statistics.median(it[3] for it in items)
+    max_eff_h = max(12.0, median_h * 2.2)
+
     # Sort roughly top-to-bottom first
     items.sort(key=lambda item: (item[2], item[1]))
 
     rows = []
     row_y_centers = []
-    row_heights = []
+    row_eff_heights = []
 
     for box, x_left, y_center, height in items:
+        eff_h = min(height, max_eff_h)
         placed = False
         for i in range(len(rows)):
-            same_line_tol = 0.55 * max(row_heights[i], height)
+            same_line_tol = 0.55 * max(row_eff_heights[i], eff_h)
             if abs(y_center - row_y_centers[i]) <= same_line_tol:
                 rows[i].append((box, x_left))
                 count = len(rows[i])
                 row_y_centers[i] = (row_y_centers[i] * (count - 1) + y_center) / count
-                row_heights[i] = max(row_heights[i], height)
+                row_eff_heights[i] = (row_eff_heights[i] * (count - 1) + eff_h) / count
                 placed = True
                 break
 
         if not placed:
             rows.append([(box, x_left)])
             row_y_centers.append(y_center)
-            row_heights.append(height)
+            row_eff_heights.append(eff_h)
 
+    # Final top-to-bottom sort after running-mean row centers stabilize
+    indexed_rows = sorted(zip(row_y_centers, rows), key=lambda pair: pair[0])
     ordered_rows = []
-    for row in rows:
+    for _, row in indexed_rows:
         row.sort(key=lambda item: item[1])
         ordered_rows.append([box for box, _ in row])
     return ordered_rows
 
 
-def _build_visual_lines(boxes: List[OCRBox]):
-    """Convert grouped OCR boxes into simple dicts: {text, conf, y_center}."""
-    grouped_rows = sort_boxes_reading_order(boxes)
+def _build_visual_lines_from_rows(grouped_rows: List[List[OCRBox]]):
+    """Convert already-sorted reading-order box rows into {text, conf, y} dicts."""
     lines = []
     for row in grouped_rows:
         text = ' '.join(box.text.strip() for box in row)
@@ -132,6 +187,28 @@ def _build_visual_lines(boxes: List[OCRBox]):
     return lines
 
 
+def _build_visual_lines(boxes: List[OCRBox]):
+    """Convert grouped OCR boxes into simple dicts: {text, conf, y_center}."""
+    return _build_visual_lines_from_rows(sort_boxes_reading_order(boxes))
+
+
+def is_excluded_total_line(norm_text: str) -> bool:
+    """Reject cash-tendered/change/header lines while keeping lines with explicit payable keywords + CASH(VND)."""
+    if any(bad in norm_text for bad in TOTAL_HARD_EXCLUDE):
+        return True
+    if any(soft in norm_text for soft in TOTAL_SOFT_EXCLUDE):
+        return not any(kw in norm_text for kw in TOTAL_STRONG)
+    return False
+
+
+def clean_timestamp_match(raw_val: str) -> str:
+    """Normalize tight time-date separators (e.g. '09:39:25-14/08/2020' -> '09:39:25 14/08/2020')."""
+    val = raw_val.strip()
+    # Prevent seconds-day hyphen ('25-14/08') from confusing date extractors
+    val = re.sub(r'(\d{1,2}:\d{2}(?::\d{2})?)\s*[-_,]+\s*(\d{1,2}[/\-\.])', r'\1 \2', val)
+    return val
+
+
 def find_timestamp(lines):
     """Find receipt date/time (prefers full date + time over date-only)."""
     best_score = None
@@ -139,10 +216,10 @@ def find_timestamp(lines):
 
     for line in lines:
         for pattern in TIMESTAMP_PATTERNS:
-            match = re.search(pattern, line['text'])
+            match = re.search(pattern, line['text'], flags=re.IGNORECASE)
             if not match:
                 continue
-            value = match.group(0).strip()
+            value = clean_timestamp_match(match.group(0))
             has_time = 1 if ':' in value else 0
             score = (has_time, line['conf'])
             if best_score is None or score > best_score:
@@ -163,7 +240,7 @@ def find_total(lines):
         conf = line['conf']
         norm = strip_accents(text)
 
-        if any(bad in norm for bad in TOTAL_EXCLUDE):
+        if is_excluded_total_line(norm):
             continue
 
         is_strong = any(kw in norm for kw in TOTAL_STRONG)
@@ -206,12 +283,18 @@ def find_total(lines):
 
 def _looks_like_address(text, line_idx):
     norm = strip_accents(text)
+    if any(wm in norm for wm in WATERMARK_NOISE):
+        return False
     if any(prefix in norm for prefix in ('dia chi', 'dia ch:', 'd/c', 'dc:')):
         return True
 
     has_digit = any(ch.isdigit() for ch in text)
     has_street = any(kw in norm for kw in ADDRESS_STRONG_KWS)
     has_city = any(kw in norm for kw in ADDRESS_CITY_KWS)
+
+    # Reject pure phone/website/MST lines that lack street or city cues
+    if any(norm.startswith(c) for c in CONTACT_NOISE) and not (has_street or has_city):
+        return False
 
     # Protect line 0 brand names that include a city (e.g. "LOTTE MART HÀ NỘI")
     if line_idx == 0:
@@ -257,14 +340,17 @@ def find_address(lines):
 
 
 def find_seller(lines, address_source):
-    """Pick the top store/brand header line that is not an address or metadata."""
-    for line in lines[:5]:
+    """Pick the top store/brand header line that is not an address, item row, or metadata."""
+    addr_norm = strip_accents(address_source) if address_source else ''
+    for line in lines[:6]:
         cleaned = line['text'].strip()
         norm = strip_accents(cleaned)
 
         if len(cleaned) < 3 or sum(ch.isalpha() for ch in cleaned) < 3:
             continue
-        if address_source and cleaned in address_source:
+        if addr_norm and norm in addr_norm:
+            continue
+        if is_item_or_barcode_line(cleaned):
             continue
         if any(noise in norm for noise in SELLER_NOISE):
             continue

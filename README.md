@@ -57,17 +57,17 @@ Dataset: [`domixi1989/vietnamese-receipts-mc-ocr-2021`](https://www.kaggle.com/d
 
 ### 1. Full 400-Receipt Held-Out Test Comparison: Raw vs Rule vs Trained PyTorch Neural KIE (`scripts/train_kie.py`)
 
-Custom **546K-parameter `ReceiptLineKIEModel`** (`src/kie_model.py`: Vietnamese Char 1D-CNN + 16D spatial/lexical layout projection + 2-layer Bidirectional GRU) trained for 35 epochs on **RTX 3060 GPU** with `AdamW`, `LinearLR` warmup (5 epochs) + `CosineAnnealingWarmRestarts` (`SequentialLR`), mixed precision (`torch.amp.GradScaler`), gradient clipping (`max_norm=1.0`), class-weighted `CrossEntropyLoss` + label smoothing, and a 5-epoch augmentation cool-down phase:
+Custom **576K-parameter `ReceiptLineKIEModel`** (`src/kie_model.py`: Multi-scale Vietnamese Char 1D-CNN `k=3 & k=5` + 20D spatial/gap/lexical layout projection + 2-layer Bidirectional GRU) trained for 35 epochs on **RTX 3060 GPU** with `AdamW`, `LinearLR` warmup (5 epochs) + `CosineAnnealingWarmRestarts` (`SequentialLR`), mixed precision (`torch.amp.GradScaler`), gradient clipping (`max_norm=1.0`), class-weighted `CrossEntropyLoss` + label smoothing, and a 5-epoch augmentation cool-down phase:
 
-| Method (Full Held-Out Test, n = 400) | Macro F1 | Macro EM | Seller F1 | Address F1 | Timestamp F1 | Total F1 | Total CER |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `raw_ocr_baseline` (no preproc + naive regex) | 0.2832 | 0.1512 | 0.0013 | 0.1682 | 0.6156 | 0.3475 | 0.6722 |
-| `rule_kie_no_preproc` (no preproc + 2D layout/rules) | 0.6120 | 0.4750 | 0.3217 | 0.6015 | 0.7925 | 0.7325 | 0.1984 |
-| `rule_kie_preproc` (CLAHE + deskew + 2D layout/rules) | 0.6477 | 0.5019 | 0.4478 | 0.5923 | 0.8158 | 0.7350 | 0.2012 |
-| **`neural_kie_preproc` (CLAHE + deskew + Trained PyTorch BiGRU)** | **0.6847** | **0.5306** | **0.4745** | **0.6300** | **0.8168** | **0.8175** | **0.1349** |
+| Method (Full Held-Out Test, n = 400) | Macro F1 | Macro EM | Macro CER ↓ | Seller F1 | Address F1 | Timestamp F1 | Total F1 | Total CER ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `raw_ocr_baseline` (no preproc + naive regex) | 0.3071 | 0.1719 | 0.8737 | 0.0013 | 0.1678 | 0.6291 | 0.4300 | 0.4492 |
+| `rule_kie_no_preproc` (no preproc + 2D layout/rules) | 0.6374 | 0.4944 | 0.4618 | 0.3327 | 0.6101 | 0.8243 | 0.7825 | 0.1495 |
+| `rule_kie_preproc` (CLAHE + deskew + 2D layout/rules) | 0.6722 | 0.5256 | 0.4415 | 0.4570 | 0.6032 | **0.8287** | 0.8000 | 0.1390 |
+| **`neural_kie_preproc` (CLAHE + deskew + Trained PyTorch BiGRU)** | **0.7070** | **0.5475** | **0.4198** | **0.4874** | **0.6570** | 0.8262 | **0.8575** | **0.0988** |
 
-- **Trained Neural KIE vs Rule KIE (n = 400 held-out):** Beats rule-based KIE on **every field** (+0.037 Macro F1, +0.029 Macro EM, **+0.083 Total F1**, **+0.038 Address F1**, **+0.027 Seller F1**; Total CER cut by 33% from `0.201 -> 0.135`).
-- *Note on uncapped CER:* Macro CER uses standard uncapped `edit_distance / len(target)`; merging 2 candidate lines on short 1-word `seller` names raises `Seller CER` (`1.11 -> 1.86`) even while both `Seller F1` (`0.448 -> 0.475`) and `Seller EM` (`0.345 -> 0.370`) improve.
+- **Trained Neural KIE vs Rule KIE (n = 400 held-out):** Beats rule-based KIE on **every macro metric** (+0.0348 Macro F1, +0.0219 Macro EM, **-0.0217 Macro CER**), with **+0.0575 Total F1** (`Total CER` cut to **0.0988**), **+0.0538 Address F1** (`Address CER` cut `0.4655 -> 0.4174`), and **+0.0304 Seller F1**.
+- **Contiguous-span & outlier-capped decoding:** Capping box height outliers in 2D line grouping and filtering barcode/item rows and non-contiguous spans cut `Seller CER` from `1.86 -> 1.01` and overall `Macro CER` from `0.690 -> 0.420`.
 
 ![Neural KIE Training Curves](results/kie_train_curves.png)
 ![Held-Out 400-Receipt Comparison](results/kie_comparison_400.png)
@@ -93,11 +93,11 @@ Exported **VietOCR's pretrained VGG19 CNN encoder** (`vietocr_cnn.onnx`, 76.9 MB
 
 | Benchmark (CPU) | PyTorch CPU (mean / p95) | ONNX Runtime CPU (mean / p95) | Speedup | Exact Parity |
 |---|---:|---:|---:|---:|
-| `VietOCR` VGG19 CNN (32x256, B=1) | 25.25 ms / 31.00 ms | **16.33 ms / 22.95 ms** | **1.55x** | `1.37e-6` |
-| `VietOCR` VGG19 CNN (32x256, B=8) | 146.95 ms / 179.43 ms | **120.07 ms / 139.94 ms** | **1.22x** | `1.37e-6` |
-| Live End-to-End Pipeline (10 MC-OCR receipts) | **1971.5 ms / 3335.6 ms** | 2233.7 ms / 3766.7 ms | 0.88x | **10/10 receipts** |
+| `VietOCR` VGG19 CNN (32x256, B=1) | 30.43 ms / 33.32 ms | **22.53 ms / 27.62 ms** | **1.35x** | `1.37e-6` |
+| `VietOCR` VGG19 CNN (32x256, B=8) | 172.65 ms / 183.62 ms | **147.93 ms / 162.16 ms** | **1.17x** | `1.37e-6` |
+| Live End-to-End Pipeline (10 MC-OCR receipts) | **2461.27 ms / 4736.53 ms** | 2738.33 ms / 5247.76 ms | 0.90x | **10/10 receipts** |
 
-*Profiling decision:* While ONNX Runtime accelerates the isolated VGG19 CNN by **1.22x–1.55x** on CPU with 10/10 identical receipt outputs, hybrid `ORT-CNN + PyTorch-Seq2Seq` runs slower end-to-end (`0.88x`) due to autoregressive decoding and OpenMP/ORT thread contention. Default inference therefore keeps PaddleOCR DBNet in ONNX Runtime (`RapidOCR`) and VietOCR in PyTorch (`vietocr_onnx` remains selectable for benchmarking).
+*Profiling decision:* While ONNX Runtime accelerates the isolated VGG19 CNN by **1.17x–1.35x** on CPU with 10/10 identical receipt outputs, hybrid `ORT-CNN + PyTorch-Seq2Seq` runs slightly slower end-to-end (`0.90x`) due to autoregressive decoding and OpenMP/ORT thread contention. Default inference therefore keeps PaddleOCR DBNet in ONNX Runtime (`RapidOCR`) and VietOCR in PyTorch (`vietocr_onnx` remains selectable for benchmarking).
 
 ![ONNX CPU Benchmark](results/onnx_benchmark.png)
 

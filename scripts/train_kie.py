@@ -20,7 +20,18 @@ from src.config import (
     seed_worker,
     set_seed,
 )
-from src.kie import _build_visual_lines, extract_fields_layout, extract_fields_raw, sort_boxes_reading_order, strip_accents
+from src.kie import (
+    SELLER_NOISE,
+    TOTAL_STRONG,
+    TOTAL_WEAK,
+    _build_visual_lines_from_rows,
+    extract_fields_layout,
+    extract_fields_raw,
+    is_excluded_total_line,
+    is_item_or_barcode_line,
+    sort_boxes_reading_order,
+    strip_accents,
+)
 from src.kie_model import (
     KIE_LABELS,
     LABEL_TO_IDX,
@@ -67,17 +78,27 @@ def auto_label_lines(visual_lines, gt_dict):
                 continue
 
             if field == 'total':
-                gt_digits = normalize_field_value(gt_val, 'total')
-                line_digits = normalize_field_value(line_text, 'total')
-                if gt_digits and gt_digits == line_digits:
-                    score = 1.0
-                else:
+                if is_excluded_total_line(line_norm):
                     score = 0.0
+                else:
+                    gt_digits = normalize_field_value(gt_val, 'total')
+                    line_digits = normalize_field_value(line_text, 'total')
+                    if gt_digits and gt_digits == line_digits:
+                        has_kw = any(k in line_norm for k in TOTAL_STRONG + TOTAL_WEAK)
+                        score = 1.0 if has_kw else 0.72
+                    else:
+                        score = 0.0
             elif field == 'timestamp':
                 gt_ts = normalize_field_value(gt_val, 'timestamp')
                 line_ts = normalize_field_value(line_text, 'timestamp')
                 score = 1.0 if (gt_ts and gt_ts in line_ts) else compute_token_f1(line_text, gt_val, 'timestamp')
             else:
+                if field == 'seller' and (
+                    is_item_or_barcode_line(line_text)
+                    or any(noise in line_norm for noise in SELLER_NOISE)
+                ):
+                    score = 0.0
+                    continue
                 gt_norm = strip_accents(gt_val)
                 gt_toks = set(gt_norm.split())
                 if not line_toks or not gt_toks:
@@ -104,7 +125,7 @@ def prepare_receipt_sample(entry, include_labels=True):
     ocr_data = entry['preproc']
     ocr_boxes = [OCRBox(**b) for b in ocr_data['boxes']]
     grouped = sort_boxes_reading_order(ocr_boxes)
-    visual_lines = _build_visual_lines(ocr_boxes)
+    visual_lines = _build_visual_lines_from_rows(grouped)
     if not visual_lines:
         return None
 
@@ -306,9 +327,11 @@ def main():
     print("Train line counts:", {KIE_LABELS[i]: int(counts[i]) for i in range(NUM_KIE_CLASSES)}, flush=True)
 
     train_ds = ReceiptKIEDataset(train_samples, heavy_aug=True)
+    dl_gen = torch.Generator().manual_seed(SEED)
     train_loader = DataLoader(
         train_ds, batch_size=BATCHSIZE, shuffle=True,
         collate_fn=collate_receipts, worker_init_fn=seed_worker,
+        generator=dl_gen,
     )
 
     # 2. Initialize model, optimizer, AMP scaler & Warmup + CosineAnnealingWarmRestarts scheduler

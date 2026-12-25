@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install numpy pandas opencv-python-headless pillow pydantic PyYAML onnx onnxruntime pytest
+          pip install numpy pandas opencv-python-headless pillow pydantic PyYAML onnx onnxruntime fastapi httpx python-multipart pytest
           pip install torch --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Run unit & ONNX wrapper tests
-        run: pytest -v tests/test_pipeline.py
+      - name: Run unit, ONNX wrapper, and API contract tests
+        run: pytest -v

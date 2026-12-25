@@ -10,6 +10,9 @@ from src.preprocess import compute_blur_score, compute_glare_ratio, preprocess_i
 from src.schemas import ExtractResponse, OCRBox, QualityMetrics
 
 
+VALID_KIE_MODES = {'auto', 'neural', 'rule', 'raw'}
+
+
 class InvoiceOCRPipeline:
     """
     Main end-to-end flow:
@@ -46,6 +49,9 @@ class InvoiceOCRPipeline:
         layout_kie=True,
         kie_mode=None,
     ) -> ExtractResponse:
+        if img_bgr is None or img_bgr.size == 0:
+            raise ValueError("Input image is empty")
+
         start_time = time.perf_counter()
 
         # 1. Preprocess image (default: CLAHE + deskew; perspective opt-in)
@@ -89,32 +95,53 @@ class InvoiceOCRPipeline:
             ocr_boxes.append(OCRBox(bbox=quad, text=text, confidence=combined_conf))
 
         # 4. Extract 4 invoice fields (neural BiGRU vs layout/rule vs raw baseline)
-        active_mode = kie_mode or (self.default_kie_mode if layout_kie else 'raw')
-        if active_mode == 'neural' and self.neural_kie is not None:
+        if kie_mode is not None and kie_mode not in VALID_KIE_MODES:
+            raise ValueError(f"Unsupported kie_mode '{kie_mode}'. Choose from {sorted(VALID_KIE_MODES)}.")
+
+        if kie_mode in (None, 'auto'):
+            requested_mode = self.default_kie_mode if layout_kie else 'raw'
+        else:
+            requested_mode = kie_mode
+
+        if requested_mode == 'neural' and self.neural_kie is None and os.path.exists(KIE_PTH_PATH):
+            from src.kie_model import NeuralKIEExtractor
+            self.neural_kie = NeuralKIEExtractor(weights_path=KIE_PTH_PATH, device=self.device)
+
+        if requested_mode == 'neural' and self.neural_kie is not None:
+            effective_mode = 'neural'
             fields, raw_lines = self.neural_kie.extract(ocr_boxes, img_w, img_h)
-        elif active_mode == 'raw' or not layout_kie:
+        elif requested_mode == 'raw':
+            effective_mode = 'raw'
             raw_lines = [box.text for box in ocr_boxes]
             fields = extract_fields_raw(raw_lines)
         else:
+            effective_mode = 'rule'
             fields, raw_lines = extract_fields_layout(ocr_boxes)
 
         latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
+        run_backend = f"det:{self.detector.backend}+rec:{self.recognizer.backend}+kie:{effective_mode}"
 
         return ExtractResponse(
             fields=fields,
             raw_lines=raw_lines,
             ocr_boxes=ocr_boxes,
             quality=QualityMetrics(**quality_info),
-            backend=self.backend_label,
+            backend=run_backend,
             preprocess_used=use_preprocess,
             latency_ms=latency_ms,
         )
 
 
 def draw_ocr_overlay(img_bgr, ocr_boxes):
-    """Draw green polygon boxes on a copy of the receipt for UI visualization."""
+    """Draw confidence-colored polygon boxes on a copy of the receipt for UI visualization."""
     vis = img_bgr.copy()
     for box in ocr_boxes:
         pts = np.array(box.bbox, dtype=np.int32).reshape((-1, 1, 2))
-        cv2.polylines(vis, [pts], isClosed=True, color=(34, 197, 94), thickness=2)
+        if box.confidence >= 0.85:
+            color = (94, 197, 34)    # BGR emerald (high confidence)
+        elif box.confidence >= 0.65:
+            color = (11, 158, 245)   # BGR amber (medium confidence)
+        else:
+            color = (68, 68, 239)    # BGR red (low confidence)
+        cv2.polylines(vis, [pts], isClosed=True, color=color, thickness=2)
     return vis

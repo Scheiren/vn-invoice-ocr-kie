@@ -1,3 +1,4 @@
+import logging
 import os
 import cv2
 import numpy as np
@@ -8,8 +9,11 @@ from PIL import Image
 from src.config import DEVICE, VIETOCR_CFG_PATH, VIETOCR_ONNX_PATH
 from src.preprocess import order_quad_points
 
+logger = logging.getLogger(__name__)
+
 MIN_BOX_W = 14
 MIN_BOX_H = 10
+DEFAULT_REC_BATCH_SIZE = 32
 
 
 class VietOCRCNNExport(torch.nn.Module):
@@ -37,6 +41,9 @@ class ONNXVietOCRCNN(torch.nn.Module):
 
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        # Cap ORT threads to avoid OpenMP/PyTorch thread oversubscription on CPU
+        opts.intra_op_num_threads = max(1, min(4, (os.cpu_count() or 2) // 2))
+        opts.inter_op_num_threads = 1
         self.session = ort.InferenceSession(
             onnx_path, sess_options=opts, providers=['CPUExecutionProvider']
         )
@@ -128,40 +135,57 @@ class TextDetector:
         if backend in ('paddle', 'auto'):
             try:
                 from rapidocr_onnxruntime import RapidOCR
-                self.rapid_det = RapidOCR().text_detector
+                try:
+                    rapid = RapidOCR(use_cls=False, use_rec=False)
+                except TypeError:
+                    rapid = RapidOCR()
+                # rapidocr-onnxruntime >=1.4 renamed `text_detector` -> `text_det`
+                det = getattr(rapid, 'text_det', None) or getattr(rapid, 'text_detector', None)
+                if det is None:
+                    raise AttributeError("RapidOCR exposes neither 'text_det' nor 'text_detector'")
+                self.rapid_det = det
                 return 'paddle_onnx'
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("RapidOCR detector unavailable (%s); trying PaddleOCR/OpenCV fallback.", exc)
             try:
                 from paddleocr import PaddleOCR
                 self.paddle_ocr = PaddleOCR(
                     use_angle_cls=False, lang='vi', det=True, rec=False, use_gpu=self.use_gpu
                 )
                 return 'paddle'
-            except Exception:
+            except Exception as exc:
                 if backend == 'paddle':
                     raise
+                logger.warning("PaddleOCR unavailable (%s); falling back to OpenCV detector.", exc)
 
         return 'opencv'
 
     def detect(self, img):
+        if img is None or img.size == 0:
+            return []
         if self.backend == 'paddle_onnx':
-            raw_boxes, _ = self.rapid_det(img)
+            bgr = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR) if img.ndim == 2 else img
+            raw_boxes, _ = self.rapid_det(bgr)
             if raw_boxes is None or len(raw_boxes) == 0:
                 return []
             results = []
             for poly in raw_boxes:
-                quad = [[float(pt[0]), float(pt[1])] for pt in poly]
+                if len(poly) < 4:
+                    continue
+                quad = [[float(pt[0]), float(pt[1])] for pt in poly[:4]]
                 results.append((quad, 0.95))
             return results
 
         if self.backend == 'paddle':
-            res = self.paddle_ocr.ocr(img, det=True, rec=False, cls=False)
+            bgr = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR) if img.ndim == 2 else img
+            res = self.paddle_ocr.ocr(bgr, det=True, rec=False, cls=False)
             if not res or not res[0]:
                 return []
             results = []
             for poly in res[0]:
-                quad = [[float(pt[0]), float(pt[1])] for pt in poly]
+                if len(poly) < 4:
+                    continue
+                quad = [[float(pt[0]), float(pt[1])] for pt in poly[:4]]
                 results.append((quad, 0.95))
             return results
 
@@ -190,9 +214,16 @@ class TextRecognizer:
         self.vietocr = self._load_vietocr()
         # Keep hybrid ONNX CNN opt-in ('vietocr_onnx'): isolated CNN is 1.2-1.3x faster on CPU,
         # but hybrid ORT-CNN + PyTorch-Seq2Seq adds thread contention end-to-end.
-        if backend == 'vietocr_onnx' and os.path.exists(onnx_path):
-            self.vietocr.model.cnn = ONNXVietOCRCNN(onnx_path)
-            self.backend = 'vietocr_onnx'
+        if backend == 'vietocr_onnx':
+            if os.path.exists(onnx_path):
+                self.vietocr.model.cnn = ONNXVietOCRCNN(onnx_path)
+                self.backend = 'vietocr_onnx'
+            else:
+                logger.warning(
+                    "Requested backend='vietocr_onnx' but ONNX file not found at %s; falling back to PyTorch 'vietocr'.",
+                    onnx_path,
+                )
+                self.backend = 'vietocr'
         else:
             self.backend = 'vietocr'
 
@@ -210,19 +241,20 @@ class TextRecognizer:
         cfg['device'] = self.device
         return Predictor(cfg)
 
-    def recognize_batch(self, crops_bgr):
+    def recognize_batch(self, crops_bgr, batch_size=DEFAULT_REC_BATCH_SIZE):
         """Recognize a batch of BGR cropped text lines -> list of (text, confidence)."""
         if not crops_bgr:
             return []
 
-        pil_images = []
-        for crop in crops_bgr:
-            rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
-            pil_images.append(Image.fromarray(rgb))
-
-        texts, probs = self.vietocr.predict_batch(pil_images, return_prob=True)
-
         results = []
-        for text, prob in zip(texts, probs):
-            results.append((str(text).strip(), round(float(prob), 4)))
+        step = max(1, int(batch_size))
+        for start in range(0, len(crops_bgr), step):
+            chunk = crops_bgr[start:start + step]
+            pil_images = [
+                Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
+                for crop in chunk
+            ]
+            texts, probs = self.vietocr.predict_batch(pil_images, return_prob=True)
+            for text, prob in zip(texts, probs):
+                results.append((str(text).strip(), round(float(prob), 4)))
         return results

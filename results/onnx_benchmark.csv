@@ -1,4 +1,4 @@
 benchmark,pytorch_mean_ms,pytorch_p95_ms,onnx_mean_ms,onnx_p95_ms,speedup_x
-"VietOCR VGG CNN (32x256, B=1)",25.25,31.0,16.33,22.95,1.55
-"VietOCR VGG CNN (32x256, B=8)",146.95,179.43,120.07,139.94,1.22
-End-to-End CPU (10 MC-OCR),1971.47,3335.59,2233.68,3766.74,0.88
+"VietOCR VGG CNN (32x256, B=1)",30.43,33.32,22.53,27.62,1.35
+"VietOCR VGG CNN (32x256, B=8)",172.65,183.62,147.93,162.16,1.17
+End-to-End CPU (10 MC-OCR),2461.27,4736.53,2738.33,5247.76,0.9
