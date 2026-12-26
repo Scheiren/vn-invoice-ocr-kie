@@ -3,9 +3,6 @@ import json
 import os
 import random
 import cv2
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 import pandas as pd
 
 from src.config import (
@@ -63,6 +60,10 @@ def fields_to_dict(fields):
 
 
 def plot_ablation_chart(df, save_path):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
     plt.figure(figsize=(14, 5))
 
     plt.subplot(1, 2, 1)
@@ -87,7 +88,7 @@ def plot_ablation_chart(df, save_path):
     plt.close()
 
 
-def run_ablation_and_errors(pipeline, records, img_dir):
+def run_ablation_and_errors(pipeline, records, img_dir, write_error_log=True):
     rows = []
     gts = [rec['gt'] for rec in records]
 
@@ -146,6 +147,9 @@ def run_ablation_and_errors(pipeline, records, img_dir):
     df = df[lead_cols + [c for c in df.columns if c not in lead_cols]]
     df.to_csv(os.path.join(RESULTS_DIR, 'ablation.csv'), index=False)
     plot_ablation_chart(df, os.path.join(RESULTS_DIR, 'ablation.png'))
+
+    if not write_error_log:
+        return
 
     # 3. Error analysis by visual degradation bucket (no duplicate OCR passes)
     print("\n--- Error Analysis by Measured Degradation ---", flush=True)
@@ -223,6 +227,7 @@ def main():
     parser.add_argument('--det-backend', default='auto')
     parser.add_argument('--rec-backend', default='auto')
     parser.add_argument('--kie-mode', choices=['auto', 'neural', 'rule'], default='rule')
+    parser.add_argument('--skip-error-log', action='store_true', help='Only update ablation.csv/png without overwriting 400-receipt error logs')
     args = parser.parse_args()
 
     set_seed(SEED)
@@ -242,7 +247,7 @@ def main():
     )
 
     print("\n--- Preprocessing & KIE Ablations ---")
-    run_ablation_and_errors(pipeline, records, args.img_dir)
+    run_ablation_and_errors(pipeline, records, args.img_dir, write_error_log=not args.skip_error_log)
 
 
 if __name__ == '__main__':

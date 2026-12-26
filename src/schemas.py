@@ -38,6 +38,7 @@ class QualityMetrics(BaseModel):
     glare_ratio: float = Field(..., ge=0.0, le=1.0, description="Fraction of overexposed pixels")
     skew_angle_deg: float = Field(0.0, description="Estimated skew angle in degrees")
     perspective_corrected: bool = False
+    rotation_corrected_deg: int = Field(0, description="Coarse 90/180/270 page rotation applied to make receipt upright")
 
 
 class ExtractResponse(BaseModel):

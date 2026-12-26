@@ -71,10 +71,15 @@ class InvoiceOCRPipeline:
                 'perspective_corrected': False,
             }
 
-        img_h, img_w = work_img.shape[:2]
+        # 2. Detect text boxes (with automatic 90/180/270 page orientation recovery when preprocessing is on)
+        if use_preprocess:
+            work_img, detected_boxes, rot_deg = self.detector.detect_and_orient(work_img)
+            quality_info['rotation_corrected_deg'] = rot_deg
+        else:
+            detected_boxes = self.detector.detect(work_img)
+            quality_info['rotation_corrected_deg'] = 0
 
-        # 2. Detect text boxes
-        detected_boxes = self.detector.detect(work_img)
+        img_h, img_w = work_img.shape[:2]
 
         # 3. Crop valid boxes and recognize text in one batch
         valid_quads, det_scores, crops = [], [], []

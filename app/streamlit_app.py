@@ -158,6 +158,13 @@ with col_right:
             use_deskew=use_deskew,
             use_clahe=use_clahe,
         )
+        rot_deg = result.quality.rotation_corrected_deg
+        if rot_deg == 90:
+            proc_img = cv2.rotate(proc_img, cv2.ROTATE_90_CLOCKWISE)
+        elif rot_deg == 180:
+            proc_img = cv2.rotate(proc_img, cv2.ROTATE_180)
+        elif rot_deg == 270:
+            proc_img = cv2.rotate(proc_img, cv2.ROTATE_90_COUNTERCLOCKWISE)
     else:
         proc_img = img_bgr
     vis = draw_ocr_overlay(proc_img, result.ocr_boxes)

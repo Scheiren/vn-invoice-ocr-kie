@@ -29,16 +29,25 @@ def split_mcocr_records(all_records):
 
 
 def run_ocr_once(img_bgr, detector, recognizer, use_preprocess=True):
-    """Run OpenCV preprocess (CLAHE + deskew) + PaddleOCR DBNet ONNX + VietOCR on one image."""
+    """Run OpenCV preprocess (CLAHE + deskew) + 90/180/270 orientation recovery + DBNet ONNX + VietOCR."""
     t0 = time.perf_counter()
     if use_preprocess:
         # Use CLAHE + deskew (ablation showed unconditional perspective warp hurts CER)
         work_img, q_info = preprocess_image(img_bgr, use_perspective=False, use_deskew=True, use_clahe=True)
+        work_img, detected, rot_deg = detector.detect_and_orient(work_img)
+        q_info['rotation_corrected_deg'] = rot_deg
     else:
-        work_img, q_info = img_bgr, {'blur_score': 0.0, 'glare_ratio': 0.0, 'skew_angle_deg': 0.0, 'perspective_corrected': False}
+        work_img = img_bgr
+        q_info = {
+            'blur_score': 0.0,
+            'glare_ratio': 0.0,
+            'skew_angle_deg': 0.0,
+            'perspective_corrected': False,
+            'rotation_corrected_deg': 0,
+        }
+        detected = detector.detect(work_img)
 
     h, w = work_img.shape[:2]
-    detected = detector.detect(work_img)
 
     valid_quads, det_scores, crops = [], [], []
     for quad, d_score in detected:

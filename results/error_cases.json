@@ -14,8 +14,8 @@
       },
       "address": {
         "gt": "VM+ QNH 590 Trần Phú Số 590 Trần Phú, P.Cẩm Thúy HP.Cẩm Phả, Quảng Ninh",
-        "pred": "Viên Vinh 600 Trần Phú 5ố 590 Trần Phú, P. Càm Thủy MnCommerce TP. Cầm Phả, Quảng Ninh",
-        "cer": 0.3521
+        "pred": "5ố 590 Trần Phú, P. Càm Thủy MnCommerce TP. Cầm Phả, Quảng Ninh",
+        "cer": 0.4366
       }
     }
   },
@@ -64,8 +64,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Quầy:001 T.Tiển",
-        "cer": 1.3636
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM + HNI 32 Láng Trung Q. Đống Đa, Hà Nội",
@@ -109,8 +109,8 @@
       },
       "address": {
         "gt": "Tang 1, SH 42 Toa K3 cong trinh chung cu ket hop dich vu tren o dat H-CT2 thuoc Du an Dau tu xay dung Khu nha o Hi Brand tai khu do thi moi Van Phu, P. Phu La, Q. Ha Dong, Tp Ha Noi",
-        "pred": "Ma so thue: 0309129418?115",
-        "cer": 0.9392
+        "pred": "Email: cfthekparkecoopfood.vn",
+        "cer": 0.9116
       }
     }
   },
@@ -194,18 +194,18 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ : VGH VINMART 1987 VMQNH",
-        "pred": "TÊN DAỊ LÝ: VGR VINNAKI 4987 UMỆNH",
-        "cer": 0.3143
+        "pred": "TÊN DAỊ LÝ:",
+        "cer": 0.7714
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ TỔ 8 KHU 3B P.CẨM TRUNG, CẨM PHẢ, QUẢNG NINH",
-        "pred": "Cam pha Quang Ninh",
-        "cer": 0.7458
+        "pred": "ĐỊA AI DAI LỊ 2 10 8 KHU 3B P CAN TRUNG",
+        "cer": 0.5763
       },
       "timestamp": {
         "gt": "NGÀY: 16/08/2020 Giá: 16 : 26 : 28",
-        "pred": "16.03/2020",
-        "cer": 0.2
+        "pred": "16.03/2020 16:26:28",
+        "cer": 1.1
       }
     }
   },
@@ -219,8 +219,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "19 11 19 11 QNH TỔ 7, KHU MÌNH TIẾN A",
-        "cer": 3.1818
+        "pred": "Quây:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH Tổ 7. Khu Minh Tiền A Tổ 7, Khu Minh Tiến A P. Cẩm Bình, TP. Cẩm Phả, QNH",
@@ -269,8 +269,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM4 QNH 1060-1062 Trần Phú",
-        "cer": 2.0909
+        "pred": "Quầy: 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH 1060-1062 Trần Phú Số 10604082 Đường Trần Phú TP.Cẩm Phả, Quảng Ninh",
@@ -394,23 +394,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "IVI DGĐ NÌH VÀ HOYHM ẠNO ND NY9 THÁN",
-        "cer": 2.8182
+        "pred": "LZW Axepeb buyque",
+        "cer": 1.3636
       },
       "address": {
         "gt": "Số 1060-1082 Đường Trần Phú TP. Cẩm Phả, Quảng Ninh",
-        "pred": "Kẹbu Buoj 1 upp eọy 19nx 149",
+        "pred": "VM4 QNH 1060-1062 Trần Phú Số 1080-1082 Đường Trán Phú Vincommerce TP. Câm Phả, Quàng Ninh",
         "cer": 0.8431
-      },
-      "timestamp": {
-        "gt": "Ngày bán: 13/08/2020 21:00",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "TỔNG TIỀN PHẢI T.TOÁN 64.800",
-        "pred": "1919",
-        "cer": 1.0
       }
     }
   },
@@ -424,8 +414,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM+ QNH Dự án KDC lấn biên cọc 6",
-        "cer": 2.5455
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH Dư án KDC lấn biển coc6 DA khu DCLB cọc 8, P. Cẩm Sơn TP. Cẩm Phả, T.Quảng Ninh",
@@ -444,8 +434,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Và Vinh Canh Tô 7, Khu Mình Tiến A",
-        "cer": 2.6364
+        "pred": "quây: 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH Tổ 7, Khu Minh Tiến Â Tổ 7, khu Minh Tiến A P. Cẩm Bình, Tp. Cẩm Phả, QNH",
@@ -489,8 +479,8 @@
       },
       "address": {
         "gt": "VM+ HNI CC Nàng Hương Số 583 Km9 đường Nguyễn Trãi P. Văn Quán, Q. Hà Đông, TP HN",
-        "pred": "VM H NG Nhưng Hiện Chinh Chinh Chinh Chinh Chi Chi Chi Thuy nghiện thu nguyen thu nguyen thu nguyen thu nguyen thu nguyen thu ngu Vincommerce P Văn Quản, Q Hà Đông, TP HN Số 583 Km9 đường Nguyễn Trãi",
-        "cer": 1.7407
+        "pred": "Vincommerce P Văn Quản, Q Hà Đông, TP HN Số 583 Km9 đường Nguyễn Trãi",
+        "cer": 0.7654
       }
     }
   },
@@ -502,10 +492,10 @@
     "glare_ratio": 0.0001,
     "skew_angle_deg": 1.55,
     "failed_fields": {
-      "seller": {
-        "gt": "Xuân",
-        "pred": "hạnh Xuân",
-        "cer": 1.25
+      "timestamp": {
+        "gt": "Ngày giờ vào: 05.10.2020 08.56",
+        "pred": "05.10.2020 05:10",
+        "cer": 0.6
       }
     }
   },
@@ -664,8 +654,8 @@
       },
       "address": {
         "gt": "VM+ QNH 590 Trần Phú Số 590 Trần Phú, P. Cẩm Thủy TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VM - QNH 590 Trần Phú Só 590 Trần Phú, P. Cầm Thủy Vincommerce TP. Cảm Phả, Quảng Ninh",
-        "cer": 0.2329
+        "pred": "Só 590 Trần Phú, P. Cầm Thủy Vincommerce TP. Cảm Phả, Quảng Ninh",
+        "cer": 0.3973
       }
     }
   },
@@ -784,13 +774,13 @@
     "failed_fields": {
       "seller": {
         "gt": "HCM 793 Nguyễn Kiệm VinCommerce",
-        "pred": "HCH 793 Nguyên Kiệm",
-        "cer": 0.4516
+        "pred": "VinCommerce 194",
+        "cer": 0.7742
       },
       "address": {
         "gt": "793 VM + Quận Gò Vấp, TP HCM Nguyễn Kiêm. Phường 3",
-        "pred": "Nguyễn Kiệm, Phường 3",
-        "cer": 0.62
+        "pred": "HCH 793 Nguyên Kiệm Nguyễn Kiệm, Phường 3",
+        "cer": 0.48
       },
       "total": {
         "gt": "TỔNG TIỀN PHẢI T.TOÁN",
@@ -809,23 +799,18 @@
     "failed_fields": {
       "seller": {
         "gt": "SIEU THI BACH HOA TONG HOP",
-        "pred": "0662000800z17zavo00",
-        "cer": 0.9231
+        "pred": "Chi Tham LC SIEU THI BACH HOA TONG HOP",
+        "cer": 0.4615
       },
       "address": {
         "gt": "Số 5 Cẩm Tây - Cẩm Phả - QN",
-        "pred": "guyy phy 1940 1010 up up uin",
-        "cer": 0.8519
-      },
-      "timestamp": {
-        "gt": "Ngày: 10/08/2020-11:",
-        "pred": "",
-        "cer": 1.0
+        "pred": "Số 5 Cẩm Tày - Cẩm Phả - QN",
+        "cer": 0.037
       },
       "total": {
         "gt": "Tổng cộng (đã gồm VAT):",
-        "pred": "",
-        "cer": 0.0
+        "pred": "125,220",
+        "cer": 1.0
       }
     }
   },
@@ -841,21 +826,11 @@
         "gt": "Giảm giá",
         "pred": "hanh Xuân",
         "cer": 1.0
-      }
-    }
-  },
-  {
-    "img_id": "mcocr_public_145014irkqn.jpg",
-    "condition": "clean",
-    "anno_image_quality": 0.839,
-    "blur_score": 947.1,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": 0.0,
-    "failed_fields": {
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
+      },
+      "timestamp": {
+        "gt": "Ngày giờ vào: 30.09.2020 18.31",
+        "pred": "30.09.2020 30:09",
+        "cer": 0.6
       }
     }
   },
@@ -896,11 +871,6 @@
         "gt": "NHÀ THUỐC BỆNH VIỆN ĐA KHOA THÀNH PHỐ VINH",
         "pred": "NHÀ THUỐC BỆNH VIỆN ĐA KHOA",
         "cer": 0.3571
-      },
-      "address": {
-        "gt": "Số 178 Trần Phú, Hồng Sơn, TP. Vinh, Nghệ An",
-        "pred": "THÀNH PHỐ VINH Số 178 Trần Phú, Hồng Sơn, TP. Vinh, Nghệ An",
-        "cer": 0.3409
       }
     }
   },
@@ -999,13 +969,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM4 QNH 112 Thanh Niên",
-        "cer": 1.8182
+        "pred": "UnCommerce",
+        "cer": 0.1818
       },
       "address": {
         "gt": "VMH+QNH 112 Thanh Niên Số 112 Thanh Mận, P.Cẩm Thành TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VM4 QNH 112 Thanh Niên Số 112 Thanh Niên, P. Cảm Thành UnCommerce TP. Cầm Phà, Quảng Ninh",
-        "cer": 0.2632
+        "pred": "VM4 QNH 112 Thanh Niên Số 112 Thanh Niên, P. Cảm Thành TP. Cầm Phà, Quảng Ninh",
+        "cer": 0.1184
       }
     }
   },
@@ -1069,23 +1039,13 @@
     "failed_fields": {
       "seller": {
         "gt": "NHÀ SÁCH GD-TC CẨM PHẢ",
-        "pred": "BID 00099 000 00071 00001 000",
-        "cer": 1.1364
+        "pred": "NHÀ SÁCH GD.TC CẨM PHẢ",
+        "cer": 0.0455
       },
       "address": {
         "gt": "ĐC: 212 Đường Trần Phú-Cẩm Phả",
-        "pred": "HẠN YUDYLED 000099 POOOEE P000 TH 000000 000099 POOO 6L PO POOO'SL",
-        "cer": 1.9333
-      },
-      "timestamp": {
-        "gt": "Thời gian: 10:50:29 - 11/08/2020",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng số thanh toán 79.000đ",
-        "pred": "1914",
-        "cer": 0.8
+        "pred": "Đo: 212 Đường Trần Phú-Cẩm Phả",
+        "cer": 0.0333
       }
     }
   },
@@ -1099,8 +1059,8 @@
     "failed_fields": {
       "seller": {
         "gt": "TEN DAI LY:",
-        "pred": "TÊN MI LONG VINAR",
-        "cer": 1.0909
+        "pred": "TÊN MI LONG",
+        "cer": 0.5455
       },
       "address": {
         "gt": "ĐỊA CHỈ SỐ 1060-1062 TRẦN PHÚ. P.C",
@@ -1126,11 +1086,6 @@
         "gt": "MINIMART ANAN",
         "pred": "MINIMARTANAN",
         "cer": 0.0769
-      },
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
       }
     }
   },
@@ -1189,8 +1144,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM4 QNH Tổ 8 Khu 3B Cầm Trung",
-        "cer": 2.1818
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH Tổ 8 Khu 3B Cẩm Trung Tổ 8, Khu 38, P. Cẩm Trung TP.Cẩm Phả, T.Quảng Ninh",
@@ -1254,13 +1209,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "024.71000mme0677",
-        "cer": 1.1818
+        "pred": "VM TONH 1122 Thanh Nim",
+        "cer": 1.8182
       },
       "address": {
         "gt": "VM+ QNH 112 Thanh Niên Số 112 Thanh Kiên P Cẩm Thành TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VM TONH 1122 Thanh Nim 19 10 10 Thanh Niền, P. Cầm Thunh YnCommerce TP. Càm Phá, Quống Ninh",
-        "cer": 0.4079
+        "pred": "19 10 10 Thanh Niền, P. Cầm Thunh",
+        "cer": 0.6842
       }
     }
   },
@@ -1272,25 +1227,15 @@
     "glare_ratio": 0.0,
     "skew_angle_deg": -2.76,
     "failed_fields": {
-      "seller": {
-        "gt": "THỨC COFFEE",
-        "pred": "DISHOODING dea 99 'ord 'Gunj) Guendzz T6SE 88SE 8ZO:PP HNIL WVI NJIHD :4994Y 9S 91Đ'G 000 SE 00'T 000 St jujebe noi aas g nokyueyl",
-        "cer": 11.3636
-      },
       "address": {
         "gt": "22 Quang Trung, Plu, Gò Vấp",
-        "pred": "D 6TOZEO'LI SO'ST 101 000 SE 000 St 000 08 000 001 000 07",
-        "cer": 1.9259
+        "pred": "22 Quang Trung, Piơ, Gò Vấp",
+        "cer": 0.0741
       },
       "timestamp": {
         "gt": "Ngày :",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tiên Thanh Toán 80 000",
-        "pred": "9008",
-        "cer": 0.6
+        "pred": "17.03.2019",
+        "cer": 1.6667
       }
     }
   },
@@ -1309,18 +1254,13 @@
       },
       "address": {
         "gt": "ĐỊA CHỈ: TỔ 7, PHẠM MINH TIẾN A, P.CÂ",
-        "pred": "ính Thị 7 na kinh tiến a, các",
-        "cer": 0.4865
+        "pred": "Thị 7 na kinh tiến a, các",
+        "cer": 0.5135
       },
       "timestamp": {
         "gt": "THỜI GIA 12/03/2020 22:06:51",
         "pred": "12/08/2020",
         "cer": 0.5263
-      },
-      "total": {
-        "gt": "TẠI QUẦY 01 01 200.000 Đ",
-        "pred": "1900",
-        "cer": 0.6667
       }
     }
   },
@@ -1417,25 +1357,10 @@
     "glare_ratio": 0.0,
     "skew_angle_deg": -4.0,
     "failed_fields": {
-      "seller": {
-        "gt": "MINIMART ANAN",
-        "pred": "NVNY LAVWINIW WRIBE ILOND HOND ONVH NYI NOG VỌH ING ON L DỘY WEO ONG VIỆT PHI THỊ THỊ THỊ THỊ THỊ THỊ THO 1620 000'v JOH SLEE SANA 98:21-0202/80/01 THEON 069200800zzzavo00 a 99 PHO TUY BU NỤI",
-        "cer": 13.9231
-      },
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "PL Buyy 50 6 HU PHI 86 TU go sung 80 Guộc bugl uyn 6ug LIVI 40FFY USIL ANA IÊI PH UẠI",
-        "cer": 3.2174
-      },
       "timestamp": {
         "gt": "Ngày: 10/08/2020 - 17:38",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng tiền: 162,000",
-        "pred": "1620",
-        "cer": 0.3333
+        "pred": "10/08/2020-17:36",
+        "cer": 0.0625
       }
     }
   },
@@ -1460,21 +1385,6 @@
     }
   },
   {
-    "img_id": "mcocr_public_145014mfmvh.jpg",
-    "condition": "clean",
-    "anno_image_quality": 0.854,
-    "blur_score": 1143.35,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": 0.0,
-    "failed_fields": {
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
-      }
-    }
-  },
-  {
     "img_id": "mcocr_public_145014lijow.jpg",
     "condition": "low_quality",
     "anno_image_quality": 0.221,
@@ -1484,8 +1394,8 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ: 5156 VINMART",
-        "pred": "TÊN MỊ LY 5156-VINNART",
-        "cer": 0.2917
+        "pred": "BIDVE",
+        "cer": 0.9167
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ : 5156 TỔ 7 Minh TIẾN A CAM BINH CAM PHA QN",
@@ -1534,8 +1444,8 @@
       },
       "address": {
         "gt": "188 Hau Giang, P.6, Q.6, TpHCM Dat hang qua DT: 028.39.600.913",
-        "pred": "Na so thue: 0305781492 Ig",
-        "cer": 0.8548
+        "pred": "strans",
+        "cer": 0.9516
       },
       "timestamp": {
         "gt": "Ngày: 21/05/2020 20 : 42 : 52",
@@ -1564,8 +1474,8 @@
       },
       "address": {
         "gt": "VM+QNh 590 Trần Phú Số 590 Trần Phú, P.Cẩm Thủy. TP.Cẩm Phả , Quảng Ninh",
-        "pred": "500 Trần Phả P. Còn 1944 Vincommerce TP. Càm Phả, Chương Ninh",
-        "cer": 0.5417
+        "pred": "Vincommerce TP. Càm Phả, Chương Ninh",
+        "cer": 0.6944
       },
       "timestamp": {
         "gt": "Ngày bán: 14/08/2020 00:60",
@@ -1590,21 +1500,6 @@
     }
   },
   {
-    "img_id": "mcocr_public_145014keyfh.jpg",
-    "condition": "clean",
-    "anno_image_quality": 0.793,
-    "blur_score": 1748.3,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": 0.0,
-    "failed_fields": {
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
-      }
-    }
-  },
-  {
     "img_id": "mcocr_public_145014ofqlt.jpg",
     "condition": "low_quality",
     "anno_image_quality": 0.441,
@@ -1614,13 +1509,13 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ VINMART",
-        "pred": "TÊN MI LÝ VINNART",
-        "cer": 0.1667
+        "pred": "Payoo",
+        "cer": 1.0
       },
       "address": {
         "gt": "TỔ 7 KHU MINH TIÊN A.P.CA",
-        "pred": "Địa ail: TÓ 7 NAU MINH TIẾN A, P.CÁ 1900545478",
-        "cer": 1.08
+        "pred": "TÓ 7 NAU MINH TIẾN A, P.CÁ 1900545478",
+        "cer": 0.72
       }
     }
   },
@@ -1649,7 +1544,7 @@
       },
       "total": {
         "gt": "Tổng tiền (đã gồm VAT) 518.900",
-        "pred": "17,000",
+        "pred": "31,100",
         "cer": 0.5
       }
     }
@@ -1692,15 +1587,10 @@
     "glare_ratio": 0.0,
     "skew_angle_deg": 0.0,
     "failed_fields": {
-      "seller": {
-        "gt": "VinCommerce",
-        "pred": "VIN4 HNI 32 Láng Trung",
-        "cer": 1.6364
-      },
       "address": {
         "gt": "VM+ HNI 32 Lăng Trung Số 32 ngô Láng Trung, P.Láng Hạ Q.Đống Đa, Hà Nội",
-        "pred": "VIN4 HNI 32 Láng Trung 50 32 ngô Láng Trung, P. Láng Hạ Vincommerce B. Đồng Đạ, Hà Nội",
-        "cer": 0.3239
+        "pred": "VIN4 HNI 32 Láng Trung 50 32 ngô Láng Trung, P. Láng Hạ B. Đồng Đạ, Hà Nội",
+        "cer": 0.1549
       }
     }
   },
@@ -1734,8 +1624,8 @@
       },
       "address": {
         "gt": "VM+QNH 112 Thanh Niên Số 112 Thanh Niên, P.Cẩm Thành TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VI5 CHHI 2 Thanh Ninh Vincommerce Số 112 Thanh Nimm Phi Thu Thu Thu Thu Thu Thu Thu Thu Tinh TP. Cam Phá, Quống hinh",
-        "cer": 0.8026
+        "pred": "Vincommerce Số 112 Thanh Nimm Phi Thu Thu Thu Thu Thu Thu Thu Thu Tinh TP. Cam Phá, Quống hinh",
+        "cer": 0.6053
       },
       "timestamp": {
         "gt": "Ngày bán: 12/08/2020 15:11",
@@ -1899,8 +1789,8 @@
       },
       "address": {
         "gt": "VM+QNH 590 Trần Phú Số 590 Trần Phú P. Cẩm Thuỷ TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VM - QNH 690 Trần Phủ Só 590 Trần Phú, P. Cảm Thủy Vincommerce TP. Cám Phả, Quảng Ninh",
-        "cer": 0.3239
+        "pred": "Só 590 Trần Phú, P. Cảm Thủy Vincommerce TP. Cám Phả, Quảng Ninh",
+        "cer": 0.4085
       }
     }
   },
@@ -1954,8 +1844,8 @@
     "failed_fields": {
       "seller": {
         "gt": "CỬA HÀNG NĂM OÁNH",
-        "pred": "Đơn giá Thành tiền",
-        "cer": 0.9412
+        "pred": "Sô: SONS5129",
+        "cer": 0.8824
       },
       "address": {
         "gt": "Thôn Phú Thụy, Xã Phú Thị, Huyện Gia Lâm, TP Hà Nội",
@@ -1994,8 +1884,8 @@
     "failed_fields": {
       "seller": {
         "gt": "Legend Helcome to Trung Nguyen Legend",
-        "pred": "Legend",
-        "cer": 0.8378
+        "pred": "Legend Welcome to Trung Nguyen Legend",
+        "cer": 0.027
       },
       "timestamp": {
         "gt": "Ngày: 04/20/19/19 11:25",
@@ -2034,28 +1924,13 @@
       },
       "address": {
         "gt": "188 Hau Giang, P.6, Q.6, TpHCM",
-        "pred": "Ma so thue: 0305781492 Co.opMart hau giang QUIW IYO QH buelb ngy do'0",
-        "cer": 1.8333
+        "pred": "Ma so thue: 0305781492 Co.opMart hau giang",
+        "cer": 1.2
       },
       "timestamp": {
         "gt": "Ngày: 21/05/2020 10:12:09",
         "pred": "",
         "cer": 1.0
-      }
-    }
-  },
-  {
-    "img_id": "mcocr_public_145013ckcsv.jpg",
-    "condition": "clean",
-    "anno_image_quality": 0.797,
-    "blur_score": 1171.85,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": 0.0,
-    "failed_fields": {
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
       }
     }
   },
@@ -2069,8 +1944,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM? QNH Dự án quỹ đất đường sắt",
-        "cer": 2.6364
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "DA QĐ đọc tuyến ĐS Tổ 3 Khu 2 P.Cẩm Sơn, TP. Cẩm Phả, T.QN",
@@ -2179,8 +2054,13 @@
     "failed_fields": {
       "seller": {
         "gt": "Tiệm đa Xuân",
-        "pred": "Xuân",
-        "cer": 0.6667
+        "pred": "Thanh Xuân",
+        "cer": 0.5
+      },
+      "timestamp": {
+        "gt": "Ngày gò vào: 04.10.2020 21.08 Ngày giờ ra: 04.10.2020 21.09",
+        "pred": "04.10.2020 04:10",
+        "cer": 0.6
       }
     }
   },
@@ -2269,8 +2149,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Và VM4 QNH 112 Thanh Niên Đi",
-        "cer": 2.3636
+        "pred": "Quầy: 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VMN QNH 112 Thanh Niên Số 112 Thanh Niên, P.Cẩm Thành TP.Cẩm Phả, Quảng Ninh",
@@ -2309,8 +2189,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM-QNH Dự ản KDC lần biên cọc 6",
-        "cer": 2.4545
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH Dự án KDC lấn biển coc 6 DA khu DCLB cọc 6, P. Cẩm Sơn TP. Cẩm Phả, T.Quảng Ninh",
@@ -2374,8 +2254,8 @@
       },
       "address": {
         "gt": "Thửa đất số 14 Tờ bản đồ số 3 Khu phố Đông Chiêu, Phường Tân Đông Hiệp, Thị xã Dĩ An.",
-        "pred": "wwibbchhoaxanc.mon Thứn đất số 14, Tà bản đô số 3, Kông Chiêu, Phường Tân Đông Hiệp, Thị An.",
-        "cer": 0.4588
+        "pred": "Thứn đất số 14, Tà bản đô số 3, Kông Chiêu, Phường Tân Đông Hiệp, Thị An.",
+        "cer": 0.2353
       }
     }
   },
@@ -2389,23 +2269,18 @@
     "failed_fields": {
       "seller": {
         "gt": "SCTC cổ THỎ 104 TRẦN PHÚ - CẨM PHẢ",
-        "pred": "duoi uebu nụi cuybu nui uọu uộn I neyputant trấp 6001199 uyon quey buol JEW UQUL YIPYY VỚI PHL",
-        "cer": 2.3529
+        "pred": "SCTC CÔ THỎ 104 TRẦN PHÚ - CẤM",
+        "cer": 0.1765
       },
       "address": {
         "gt": "104 Trần Phú - phường Cẩm Tây - Thành phố Cẩm Phả - Quảng Ninh",
-        "pred": "E 000'OL POOOIOT POOO'OL g",
-        "cer": 0.871
+        "pred": "104 Trần Phú - phường Cấm Tây - Thành, phố Cấm Phá - Quảng Ninh",
+        "cer": 0.0645
       },
       "timestamp": {
         "gt": "Ngày: 10/08/2020 07:39",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng thanh toán 10.000đ",
-        "pred": "6001199",
-        "cer": 1.0
+        "pred": "10/08/2020",
+        "cer": 0.375
       }
     }
   },
@@ -2439,8 +2314,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH 1080-1082 Trên Phi",
-        "cer": 1.7273
+        "pred": "quấy: 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "Vin+QNH 1060-1062 Trần Phú Số 1060-1062 Đường Trần Phú TP. Cẩm Phả, Quảng Ninh",
@@ -2499,8 +2374,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH ONM 112 Thanh Niên",
-        "cer": 1.6364
+        "pred": "Quầy 1001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH 112 Thanh Niên Số 112 Thanh Niên, P.Cẩm Thành TP.Cẩm Phả, Quảng Ninh",
@@ -2564,8 +2439,8 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ:",
-        "pred": "TÊN MỊ WHOONGING OUTASI",
-        "cer": 1.5455
+        "pred": "Pay?on:",
+        "cer": 0.9091
       },
       "address": {
         "gt": "ĐỊA CHỈ: Số 1060-1062 Trần Phú, P.C",
@@ -2589,8 +2464,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM? NN Dự án quỹ đất đường sắt",
-        "cer": 2.5455
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH Dư án quỹ đát đướng sắt DA QĐ doc tuyến ĐS Tổ 3 Khu 2 P.Cẩm Sơn, TP.Cẩm Phả, T.QN",
@@ -2634,23 +2509,18 @@
     "failed_fields": {
       "seller": {
         "gt": "SCTC CÔ THỎ 104 TRẦN PHÚ - CẨM PHẢ",
-        "pred": "ĐG 000'sz",
-        "cer": 0.9412
+        "pred": "SCTC CÔ THỎ 104 TRẦN PHÚ - CẨM",
+        "cer": 0.1176
       },
       "address": {
         "gt": "104 Trần Phú - phường Cẩm Tây - Thành phố Cẩm Phả - Quảng Ninh",
-        "pred": "wer gyd yuyul - Kel wey supnyd F 000'sz POOO'SZ POOO GZ g",
-        "cer": 0.8387
+        "pred": "104 Trần Phú - phường Cấm Tây - Thành phố Cẩm Phả - Quảng Ninh",
+        "cer": 0.0161
       },
       "timestamp": {
         "gt": "Ngày 10/08/2020 08:36",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng thanh toán 25.000đ",
-        "pred": "1900",
-        "cer": 0.6
+        "pred": "10/08/2020",
+        "cer": 0.375
       }
     }
   },
@@ -2689,12 +2559,12 @@
       },
       "timestamp": {
         "gt": "Ngày giờ vào: 30.09.2020 20:45",
-        "pred": "30.09.2020",
-        "cer": 0.375
+        "pred": "30.09.2020 30:09",
+        "cer": 0.1875
       },
       "total": {
         "gt": "Tiên Thanh Toán 70 200",
-        "pred": "78 000",
+        "pred": "7800",
         "cer": 0.4
       }
     }
@@ -2709,8 +2579,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH CHM TÔ 7, KHO HINH TINH A",
-        "cer": 2.2727
+        "pred": "Quây:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH Tổ 7, khu Minh Tiến A P.Cẩm Bình, TP.Cẩm Phả, QNH",
@@ -2734,13 +2604,13 @@
     "failed_fields": {
       "seller": {
         "gt": "Vit Commerce",
-        "pred": "VM - QNH 1060-1062 Trần Phú",
-        "cer": 2.0
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH 1060-1062 Trần Phú Số 1060-1062 Đường Trần Phú TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VM - QNH 1060-1062 Trần Phú Vincommerce Số 1060-1062 Đường Trần Phú TP. Câm Phà, Quàng Ninh",
-        "cer": 0.2338
+        "pred": "Vincommerce Số 1060-1062 Đường Trần Phú TP. Câm Phà, Quàng Ninh",
+        "cer": 0.3247
       }
     }
   },
@@ -2779,13 +2649,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Mặt hàng VM HOME Dù cán cong C2 ơn giá SL T. Tiền",
-        "cer": 4.0
+        "pred": "VI HÀ VI HO NHI TỐ 8 KHU 38 Cầm Trung",
+        "cer": 2.8182
       },
       "address": {
         "gt": "VM+ QNH Tổ 8 Khu 3B Cẩm Trung Tổ 8, Khu 3B P . Cẩm Trung TP. Cẩm Phả, T.Quảng Ninh",
-        "pred": "VI HÀ VI HO NHI TỐ 8 KHU 38 Cầm Trung Vincommerce TP. Cầm Phà, T. Quảng Ninh Tổ 8, Khu 38, P. Càm Trung",
-        "cer": 0.7561
+        "pred": "Vincommerce TP. Cầm Phà, T. Quảng Ninh Tổ 8, Khu 38, P. Càm Trung",
+        "cer": 0.7073
       }
     }
   },
@@ -2856,11 +2726,6 @@
         "gt": "Thôn Phú Thuỵ, Xã Phú Thị, Huyện Gia Lâm, TP Hà Nội",
         "pred": "0869322496-02438765210",
         "cer": 1.0
-      },
-      "total": {
-        "gt": "Cộng tiền hàng 63,000",
-        "pred": "54,000",
-        "cer": 0.4
       }
     }
   },
@@ -3006,6 +2871,11 @@
         "gt": "Ngày: 10/08/2020-15:33",
         "pred": "",
         "cer": 1.0
+      },
+      "total": {
+        "gt": "Tổng tiền 167,000",
+        "pred": "187,000",
+        "cer": 0.1667
       }
     }
   },
@@ -3094,8 +2964,8 @@
     "failed_fields": {
       "seller": {
         "gt": "Saigon Co.op Co.op Food HN THE K-PARK",
-        "pred": "Co.op Food HN THE K-PARK",
-        "cer": 0.3514
+        "pred": "Saigon Co. op Co.op Food HN THE K-PARK",
+        "cer": 0.027
       },
       "address": {
         "gt": "P. Phu La, Q. Ha Dong, Tp Ha Noi Tang 1, SH42 - Toa K3, cong trinh chung cu ket hop dich vu tren o dat H-CT2 thuoc Du an Dau tu xay dung nha o Hi Brand tai khu do thi moi Van Phu,",
@@ -3149,8 +3019,8 @@
       },
       "address": {
         "gt": "VM+ QNH Tổ 7 Khu Minh Tiến A Tổ 7, khu Minh Tiến A P.Cẩm Bình, TP Cẩm Phả, QNH",
-        "pred": "VinCommerce VINH TINH TÔ 7, KHU MÌNH TIẤN A Tổ 7, Khu Minh Tiến A P. Cầm Bình, TP. Càm Phá, ONH",
-        "cer": 0.3333
+        "pred": "Tổ 7, Khu Minh Tiến A P. Cầm Bình, TP. Càm Phá, ONH",
+        "cer": 0.4487
       }
     }
   },
@@ -3189,8 +3059,8 @@
       },
       "address": {
         "gt": "VM+QNH 590 Trần Phú Số 590 Trần Phú P. Cẩm Thuỷ TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VIJA QUH 690 Trần Phú Số 590 Trần Phú, P. Cảm Thủy Vincommerce TR. Cảm Phả, Quảng Ninh",
-        "cer": 0.338
+        "pred": "Số 590 Trần Phú, P. Cảm Thủy Vincommerce TR. Cảm Phả, Quảng Ninh",
+        "cer": 0.4225
       },
       "total": {
         "gt": "TỔNG TIỀN PHẢI T.TOÁN 313.313",
@@ -3224,8 +3094,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VIN4 QNH TÔ 7, KHU MINH TIẾN A",
-        "cer": 2.3636
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VMN QNH Tổ 7, Khu Minh Tiến A Tổ 7 , Khu Minh Tiến A TP. Cẩm Bình, TP. Cẩm Phả, QNH",
@@ -3249,8 +3119,8 @@
       },
       "address": {
         "gt": "VM+ QNH 1060-1062 Trần Phú Số 1060-1062 Đường Trần Phú TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VINH 1NG 1060-1062 Trần Phú Thi Số 1060-1062 Đường Trần Phú UnCommerce TP. Cầm Phả, Quảng Ninh",
-        "cer": 0.2692
+        "pred": "Số 1060-1062 Đường Trần Phú UnCommerce TP. Cầm Phả, Quảng Ninh",
+        "cer": 0.5
       }
     }
   },
@@ -3264,8 +3134,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM? HNI 32 Láng Trung",
-        "cer": 1.6364
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM + HNI 32 Láng Trung Số 32 ngõ Láng Trung, P. Láng Hà Q. Đống Đa, Hà Nội",
@@ -3329,8 +3199,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM - QNH SỐ 463 TỔ 66 Khu Diêm Thủy Nhi",
-        "cer": 3.2727
+        "pred": "Quẩy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "NM+ QNH Số 463 Tổ 66 Khu Diêm Thuỷ Số 463, Tổ 66, Khu Diêm Thuy P.Câm Đông, TP>Câm Pha",
@@ -3351,11 +3221,6 @@
         "gt": "SIEU THI BACH HOA TONG HOP",
         "pred": "SIEU THI BACH HOA TONG HOP TH",
         "cer": 0.1154
-      },
-      "total": {
-        "gt": "Tổng cộng (đã gồm VAT) 125,220",
-        "pred": "67,410",
-        "cer": 0.8333
       }
     }
   },
@@ -3489,8 +3354,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM 1 ONH 112 Thanh Niên",
-        "cer": 1.9091
+        "pred": "Quầy::001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH 112 Thanh Niên Số 112 Thanh Niên. P. Cẩm Thanh TP Cẩm Phả, Quảng Ninh",
@@ -3509,8 +3374,8 @@
     "failed_fields": {
       "seller": {
         "gt": "Laha Cafe JUST GOOP COFFEE",
-        "pred": "JUSTGOOD COFFEE",
-        "cer": 0.4615
+        "pred": "kerry man Cay nay 5 xu mo tri toàn",
+        "cer": 1.0385
       },
       "address": {
         "gt": "857 Nguyễn Kiên, P3, Q.Gò Vấp",
@@ -3519,8 +3384,8 @@
       },
       "timestamp": {
         "gt": "Ngày: 09.10.2C20 Gò vào: 19.14",
-        "pred": "09.10.2020",
-        "cer": 0.7
+        "pred": "09.10.2020 19:14",
+        "cer": 0.5333
       }
     }
   },
@@ -3534,23 +3399,13 @@
     "failed_fields": {
       "seller": {
         "gt": "SCTC cô THỎ 104 TRẦN PHÚ - CẨM PHÀ",
-        "pred": "E 000009 000 St POOO'SOT P000'009 POOO'SGE",
-        "cer": 1.0882
+        "pred": "SCTC CÔ THỎ 104 TRẦN PHÚ - CẨM",
+        "cer": 0.1176
       },
       "address": {
         "gt": "104 Trần Phú - phường Cẩm Tây - Thành phố Cẩm Phả - Quảng Ninh",
-        "pred": "94d UPIL BOT so coup os (H3 55500-HD 55660) 0702/80/01 Kẹbn duot uesu mp suebu nyl uọw ugl u eyu enup ens wept OYYSIG upo) quey buo new uque 43PYY WITH",
-        "cer": 2.0
-      },
-      "timestamp": {
-        "gt": "Ngày: 10/08/2020 (09:55 CH - 09:55 CH)",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng thanh toán 105.000đ",
-        "pred": "55660",
-        "cer": 0.6667
+        "pred": "104 Trăn Phú - phường Cấm Tây - Thành phố Cẩm Phá - Quảng Ninh",
+        "cer": 0.0484
       }
     }
   },
@@ -3564,8 +3419,8 @@
     "failed_fields": {
       "address": {
         "gt": "248 Cổ Bi - Gia Lâm - Hà Nội",
-        "pred": "0945984733 00",
-        "cer": 0.9643
+        "pred": "ì:",
+        "cer": 1.0
       }
     }
   },
@@ -3579,8 +3434,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VIN4 ONH 86 Trần Phú",
-        "cer": 1.3636
+        "pred": "Quây:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM + QNH 86 Trần Phú Số 86 Đường Trần Phú, P.Cẩm Tây TP Cẩm Phả, T.Quảng Ninh",
@@ -3599,8 +3454,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "SCU m.sống Probi Vinamilk L5 Cha I 665m1 Mặt hàng Đơn giá SL T. Tiền",
-        "cer": 5.6364
+        "pred": "SCU m.sống Probi Vinamilk L5 Cha I 665m1 Mặt hàng",
+        "cer": 3.9091
       },
       "address": {
         "gt": "VM+HCM 793 Nguyễn Kiệm T93 Nguyễn Kiệm Phường 3 Quận Gò Vấp, TP HCM",
@@ -3621,6 +3476,11 @@
         "gt": "ĐC: 212 Đường Trần Phú-Cẩm Phả",
         "pred": "Đo: 212 Đường Trần Phú-Cẩm Phả",
         "cer": 0.0333
+      },
+      "total": {
+        "gt": "Tổng số thanh toán: 75.000đ",
+        "pred": "15.000",
+        "cer": 0.2
       }
     }
   },
@@ -3639,8 +3499,8 @@
       },
       "address": {
         "gt": "P. Đong Hoa, TX Di An, Tỉnh Bình Duong",
-        "pred": "\"CTY TNHH EB BINH DUONG (\"\"EBBD\"\") P.Dong Hoa, TX Di An, Tinh Binh Duong",
-        "cer": 1.0263
+        "pred": "P.Dong Hoa, TX Di An, Tinh Binh Duong",
+        "cer": 0.1053
       }
     }
   },
@@ -3654,23 +3514,18 @@
     "failed_fields": {
       "seller": {
         "gt": "PHÓ MỎ",
-        "pred": "LỌC 1000 000'0z 000'OE 000'0s o 000'09 000'09",
-        "cer": 7.3333
+        "pred": "PHỔ MỎ",
+        "cer": 0.1667
       },
       "address": {
         "gt": "Tổ 7 khu Tân Lập 4 - P Cẩm Thủy Tp Cẩm Phả - Quảng Ninh",
-        "pred": "ỌW QHD quịn guẹno - eyd wyodd VE6 1068800 SNOH NYS NOG VỌH MVIS THO THO THO NGHOANH THONG HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HOA HO 00102-02021800 1 v 0 Nguyện huyện huyện huyện huyện được thuyện được thuyện được NGUY H9IY Guội 6uyl BEDP USEUY UẠI BENUI Hẹil uguo Buọp upy us viện jiên dẹb uây 94 uo wea NGANG NG TH CH CHO THO HAN",
-        "cer": 6.4545
+        "pred": "Tổ 7 khu Tân Lập 4 - P.Cẩm Thủy - Tp. Cẩm Phả - Quảng Ninh",
+        "cer": 0.0727
       },
       "timestamp": {
         "gt": "11/08/2020 - 21 BA",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng cộng: 50,000",
-        "pred": "1068800",
-        "cer": 0.8
+        "pred": "01/08/2020-21:34",
+        "cer": 0.7
       }
     }
   },
@@ -3684,8 +3539,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM4 QNH Dự án quỹ đất đường sắt",
-        "cer": 2.6364
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH Dự án quỹ đất đường sắt DA QĐ dọc tuyến ĐS Tổ 3 Khu 2 P.Cẩm Sơn, TP.Cẩm Phả, T.QN",
@@ -3734,8 +3589,8 @@
       },
       "address": {
         "gt": "CS1: 21-25 Tuệ Tĩnh - Hai Bà Trưng -Hà Nội",
-        "pred": "CS1.21-25 Tuệ Tính - Han Bà Nói CS2: 5D Quarg Trung - Hoàn Kến - Hà Nội CS3: 139 Xã Đàn - Ding Đa - Hà Nội",
-        "cer": 1.6667
+        "pred": "CS4: 107 Trung Hòa - Cầu - Hà Nội",
+        "cer": 0.5476
       },
       "timestamp": {
         "gt": "Ngày: 14.07.2020",
@@ -3764,8 +3619,8 @@
       },
       "address": {
         "gt": "VM+ CNH 112 Thanh Niên Số 112 Thanh Hóa, P. Cẩm Thành TP.Cẩm Phả, Quảng Ninh",
-        "pred": "VM - NN 112 Thanh Niền UnCommerce Số 112 Thanh Hiên, P. Cảm Thành TP. Cầm Phả, Quảng Ninh",
-        "cer": 0.2895
+        "pred": "UnCommerce Số 112 Thanh Hiên, P. Cảm Thành TP. Cầm Phả, Quảng Ninh",
+        "cer": 0.3553
       },
       "timestamp": {
         "gt": "Ngày bán: 12/08/2020 08:08:02",
@@ -3834,8 +3689,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Mặt hàng dn giá SL T. Tiển",
-        "cer": 2.2727
+        "pred": "Quấy::001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH 88 Trần Phú Số 86 Đường Trần Phú, P.Cẩm Tây TP Cẩm Phả T Quảng Ninh",
@@ -3854,23 +3709,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "FRIEWALOGIAN 100: Kyno GUPY HỆN 6ELYZO9E09E68 zos oay 681000S90SE68 NYOLYLIYHD NJIL DNOI WYDDY NJIL INGLE YAL HIYHX NJIL IGW NJIL IVT VII NJIL",
-        "cer": 12.4545
+        "pred": "YM4 QNH TÔ 7, KHU MINH TIẾN A",
+        "cer": 2.4545
       },
       "address": {
         "gt": "Tổ 7, Khu Minh Tiến A",
-        "pred": "VUỘT QUAN NGAY2 19 HINH THA HNO THU HIỆP THỊ HUNG HIỆN 9880000:0 8ETSZO60:HIAN ugil'1 (031) bes/89 1xe4 1001 20 1990 1990 1990 000'ZL 006'8 006'07 0 006-07 006-0z (1919 ony7 ug6 oeq ep e19) Keou 6u017 upp eoy 19nx 140 Kep owes ulyfim panss to lam es onuy xel IVT CHÍNH VÀ HOY HAY HÀ NGHINH NGHIỆM WOO' JJEWULA :041SQOM 9989901220",
-        "cer": 14.9048
-      },
-      "timestamp": {
-        "gt": "Ngày bán: 14/08/2020 20:00",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "TỔNG TIỀN PHẢI T.TOÁN 20.900",
-        "pred": "681000",
-        "cer": 0.8
+        "pred": "YM4 QNH TÔ 7, KHU MINH TIẾN A Tố 7, Khu Minh Tiến A Wincommerce P. Cám Bình, TP. Cẩm Phả, QNH",
+        "cer": 3.4762
       }
     }
   },
@@ -3886,6 +3731,11 @@
         "gt": "Số 5 Cẩm Tây - Cẩm Phả - QN",
         "pred": "Số 5 Cẩm Tây - Cấm Phả - QN",
         "cer": 0.037
+      },
+      "total": {
+        "gt": "Tổng cộng (đã gồm VAT) 30,000",
+        "pred": "6,000",
+        "cer": 0.4
       }
     }
   },
@@ -3899,8 +3749,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VÀ VINH ONH TÓ 7, KHU MINH TIẾN A THU",
-        "cer": 2.9091
+        "pred": "Quây::001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH Tổ 7, khu Minh Tiến A Tổ 7, Khu Minh Tiến A Đ. Cẩm Bình, TP. Cẩm Phả, QNH",
@@ -3974,8 +3824,8 @@
       },
       "address": {
         "gt": "VM+ QNH 580 Trần phú Số 590 Trần Phú. P. Cẩm Thuỷ TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VM - QNH 680 Trần Phú 500 Trần Phú, P. Cảm Thủy UnCommerce TP. Cảm Phả, Quảng Ninh",
-        "cer": 0.3014
+        "pred": "500 Trần Phú, P. Cảm Thủy UnCommerce TP. Cảm Phả, Quảng Ninh",
+        "cer": 0.4384
       },
       "timestamp": {
         "gt": "Ngày bán: 14/08/2020 07:56",
@@ -4074,8 +3924,8 @@
       },
       "address": {
         "gt": "VM+ 139 Chiến Thắng P Tân Triều, H Thanh Trì, Hà Nội",
-        "pred": "VM 139 Chiến Thắng Số 139 đường Chiến Thắng, Wincommerce Phân Triều, H Thanh Trì, Hà Nội",
-        "cer": 0.75
+        "pred": "Số 139 đường Chiến Thắng, Wincommerce Phân Triều, H Thanh Trì, Hà Nội",
+        "cer": 0.4423
       }
     }
   },
@@ -4089,8 +3939,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH ONH 112 Thanh Niên",
-        "cer": 1.7273
+        "pred": "Quấy :001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM + QNH 112 Thanh Niên Số 112 Thanh Niên, P.Cẩm Thành TP Cẩm Phả, Quảng Ninh",
@@ -4139,8 +3989,8 @@
     "failed_fields": {
       "address": {
         "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tell Chợ Sủi Phú Thị Gia Làm",
-        "cer": 0.2609
+        "pred": "Chợ Sủi Phú Thị Gia Làm",
+        "cer": 0.0435
       },
       "timestamp": {
         "gt": "Ngày: 14/08/2020 14:39",
@@ -4201,21 +4051,6 @@
         "gt": "Ngày: 17/09/2019 11:35:49",
         "pred": "17/09/2019",
         "cer": 0.4737
-      }
-    }
-  },
-  {
-    "img_id": "mcocr_public_145014jixhn.jpg",
-    "condition": "clean",
-    "anno_image_quality": 0.824,
-    "blur_score": 1341.52,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": -1.52,
-    "failed_fields": {
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
       }
     }
   },
@@ -4319,8 +4154,8 @@
     "failed_fields": {
       "seller": {
         "gt": "co.op smile",
-        "pred": "coopsmile",
-        "cer": 0.1818
+        "pred": "coopsmile CO.OPSMILE - A1 KHU BA HOC QUOC GIA",
+        "cer": 3.2727
       },
       "address": {
         "gt": "Phuong Dong Hoa, Thị xa Di An, Tỉnh Bình Dương Toa nha A1, Ky tuc xa khu B, Khu pho Tan Hoa, CO.OPSMILE - A1 KHU B KTX DAI HOC QUOC GIA",
@@ -4379,23 +4214,18 @@
     "failed_fields": {
       "seller": {
         "gt": "PHẢ",
-        "pred": "1 0001GE 000000 POOO'S9 P000 001 POOO'SE",
-        "cer": 13.0
+        "pred": "SCTC CÔ THỎ 104 TRẦN PHÚ - CẨM",
+        "cer": 9.3333
       },
       "address": {
         "gt": "104 Trần Phú - phường Cẩm Tây - Thành phố Cẩm Phả - Quảng Ninh",
-        "pred": "Anb so coup os duot uebu nam cuy bu nui uọu upj oqenypens ugn enypens 6uonp ngup tap upo, queu) buol IỆW UQU YPPYY VII PH",
-        "cer": 1.5645
+        "pred": "104 Trần Phú - phường Cẩm Tây - Thành phố Cấm Phá - Quảng Ninh",
+        "cer": 0.0323
       },
       "timestamp": {
         "gt": "Ngày: 10/05/2020 (09:12",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "Tổng thanh toán 65.000đ",
-        "pred": "1000000",
-        "cer": 0.8
+        "pred": "10/08/2020",
+        "cer": 0.1
       }
     }
   },
@@ -4409,8 +4239,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH QNH 86 Trần Phú",
-        "cer": 1.4545
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ QNH 86 Trần Phú Số 86 Đường Trần Phú, P. Cẩm Tây TP Cẩm Phả, T.Quảng Ninh.",
@@ -4464,8 +4294,8 @@
     "failed_fields": {
       "address": {
         "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Làm",
-        "cer": 0.2609
+        "pred": "Chợ Sủi Phú Thị Gia Làm",
+        "cer": 0.0435
       }
     }
   },
@@ -4484,8 +4314,8 @@
       },
       "address": {
         "gt": "VM+QNH 1060-1062 Trần Phú Số 1060-1062 Đường Trần Phú TP.Cẩm Phả, Quảng Ninh",
-        "pred": "VINH 1060-1062 Trần Phú Đi Số 1060-1082 Đường Trần Phú VinCommerce TP. Cảm Phà, Quảng Ninh",
-        "cer": 0.2895
+        "pred": "Số 1060-1082 Đường Trần Phú VinCommerce TP. Cảm Phà, Quảng Ninh",
+        "cer": 0.5526
       },
       "total": {
         "gt": "HỒNG TIẾN PHẢI T.TOÁN 154.100",
@@ -4504,13 +4334,8 @@
     "failed_fields": {
       "address": {
         "gt": "51 Dương số 8 51 Đường số 8 Thủ Đức",
-        "pred": "Tiết kiệm hơn - Sống khòe hơn",
-        "cer": 0.8
-      },
-      "timestamp": {
-        "gt": "Ngày: 1/6/2020 Giờ: 12:25",
-        "pred": "23/08/2022",
-        "cer": 0.625
+        "pred": "51 Đường số 8 51 Đường Số 8 Thủ Đức",
+        "cer": 0.0571
       }
     }
   },
@@ -4589,13 +4414,13 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ: VGH_VINMART",
-        "pred": "TÊN MỊ LINH 5156-vinnart",
-        "cer": 0.5217
+        "pred": "BIDVY",
+        "cer": 0.913
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ : 5156- 10 7 MINH TIẾN A CẨM BÌNH, CẨM PHẢ, QN",
-        "pred": "ĐỊA OÀI MI LY 5196-10 7 Kinh Tien A CON BINH CAN PHA ON",
-        "cer": 0.3443
+        "pred": "5156-vinnart ĐỊA OÀI MI LY 5196-10 7 Kinh Tien A CON BINH CAN PHA ON",
+        "cer": 0.541
       },
       "timestamp": {
         "gt": "13/08/2020 28:29:45",
@@ -4694,8 +4519,8 @@
       },
       "address": {
         "gt": "VM+ QNH Tổ 7 , Khu Minh Tiến A Tổ 7 , Khu Minh Tiến A P. Cẩm Bình TP. Cẩm Phả, QNH",
-        "pred": "NGHA THỊ THỊ THỊ THỊ THỊ HINH TIẾN A Tổ 7, Khu Minh Tiến A Wincommerce P. Cầm Bình, TP. Câm Pha, ONH",
-        "cer": 0.439
+        "pred": "Tổ 7, Khu Minh Tiến A Wincommerce P. Cầm Bình, TP. Câm Pha, ONH",
+        "cer": 0.4146
       }
     }
   },
@@ -4769,8 +4594,8 @@
       },
       "address": {
         "gt": "Số 590 Trần Phú, P.Cẩm Thuỷ Số 590 Trần Phú, P.Cẩm Thuỷ TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VINH QNH 690 Trần Phú Tr Số 590 Trần Phú, P. Cầm Thủy UnCommerce TP. Cầm Phả, Quảng Ninh",
-        "cer": 0.4304
+        "pred": "Số 590 Trần Phú, P. Cầm Thủy UnCommerce TP. Cầm Phả, Quảng Ninh",
+        "cer": 0.3671
       }
     }
   },
@@ -4784,8 +4609,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH QNH 86 Trần Phú",
-        "cer": 1.4545
+        "pred": "Quầy: 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM + QNH 86 Trần Phú Số 86 Đường Trần Phú, P.Cẩm Tây TP Cẩm Phả T. Quảng Ninh",
@@ -4802,11 +4627,6 @@
     "glare_ratio": 0.005,
     "skew_angle_deg": 0.97,
     "failed_fields": {
-      "seller": {
-        "gt": "Legend Welcome to Trung Nguyen Legend",
-        "pred": "Legend",
-        "cer": 0.8378
-      },
       "timestamp": {
         "gt": "Ngày: 04/20/19/19 11:25",
         "pred": "04/20/19 11:25",
@@ -4844,13 +4664,18 @@
     "failed_fields": {
       "seller": {
         "gt": "Tiền trả",
-        "pred": "Xuân",
+        "pred": "Thanh Xuân",
         "cer": 0.875
       },
       "address": {
         "gt": "244/23a Huỳnh Văn Bánh, P.11,Q PN",
         "pred": "244/23a Huỳnh Văn Bánh, P.11, Q.PN",
         "cer": 0.0606
+      },
+      "timestamp": {
+        "gt": "Ngày giờ vào vào: 04.10.2020 11.58 Ngày giờ ra: 04.10.2020 12.00",
+        "pred": "04.10.2020 04:10",
+        "cer": 0.6
       }
     }
   },
@@ -4864,8 +4689,8 @@
     "failed_fields": {
       "address": {
         "gt": "248 Cổ Bi - Gia Lâm - Hà Nội",
-        "pred": "0945984733",
-        "cer": 1.0
+        "pred": "Khách hàng: QUÁCH THỊ TUYÊN NHUNG Điện thoại: 0359493585",
+        "cer": 1.6786
       },
       "total": {
         "gt": "Khách phải trả",
@@ -4899,8 +4724,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM4 QNH TỔ 8 Khu 38 Cầm Trung",
-        "cer": 2.1818
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH Tổ 8 Khu 3B Cẩm Trung Tổ 8, Khu 3B, P. Cẩm Trung TP. Cẩm Phả, T.Quảng Ninh",
@@ -4919,8 +4744,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH ONH 112 Thanh Niên",
-        "cer": 1.7273
+        "pred": "Quầy: 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM + QNH 112 Thanh Niên Số 112 Thanh Niên. P. Cẩm Thanh TP. Cẩm Phả, Quảng Ninh",
@@ -4989,8 +4814,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Mặt hàng Đơn giá SL T.Tiển",
-        "cer": 2.2727
+        "pred": "Mặt hàng",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ HCM 793 Nguyễn Kiệm T93 Nguyễn Kiệm, Phường 3",
@@ -5009,13 +4834,13 @@
     "failed_fields": {
       "seller": {
         "gt": "NHÀ SÁCH GD-TC CẨM PHẢ",
-        "pred": "Tên hàng SL Giá Ck Thốnh tiên",
-        "cer": 0.9545
+        "pred": "Đo: 212 Đường Trần Phú-Cẩm Phả NHÀ SÁCH GD-TC CẮM PHẢ",
+        "cer": 1.4545
       },
       "address": {
         "gt": "ĐC: 212 Đường Trần Phú - Cẩm Phả",
-        "pred": "Đo: 212 Đường Trần Phú-Cẩm Phả NHÀ SÁCH GD-TC CẮM PHẢ",
-        "cer": 0.7188
+        "pred": "Tên hàng SL Giá Ck Thốnh tiên",
+        "cer": 0.8438
       }
     }
   },
@@ -5029,23 +4854,18 @@
     "failed_fields": {
       "seller": {
         "gt": "PHÓ MỎ",
-        "pred": "UỌJ) QUEYL 000 OE 000 tz 000'PS 000'BS 000 ts",
-        "cer": 7.1667
+        "pred": "PHỔ MỎ",
+        "cer": 0.1667
       },
       "address": {
         "gt": "Tổ 7 khu Tân Lập 4 - P. Cẩm Thủy Tp Cẩm Phả - Quảng Ninh",
-        "pred": "Guyy useux ings jup elg eịb uog Pho gia quan quang gia 000 enp Guonp 6uony 000",
-        "cer": 1.0357
+        "pred": "Tổ 7 khu Tân Lập 4 - P.Cẩm Thủy Tp. Cẩm Phả - Quảng Ninh",
+        "cer": 0.0357
       },
       "timestamp": {
         "gt": "11/08/2020 22:12",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "54,000",
-        "pred": "19145",
-        "cer": 1.0
+        "pred": "11/08/2020",
+        "cer": 0.375
       }
     }
   },
@@ -5094,8 +4914,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VINMART",
-        "pred": "TÊN ĐẠI LY VINARI",
-        "cer": 1.8571
+        "pred": "TÊN ĐẠI LY",
+        "cer": 1.2857
       },
       "address": {
         "gt": "ĐỊA CHỈ: Tổ 7 Khu Minh Tiến A.P.CA",
@@ -5119,8 +4939,8 @@
     "failed_fields": {
       "address": {
         "gt": "186 Cầy Trâm, P.11, Q Gò Vấp, TP.HCM",
-        "pred": "t Tên món SL Đ.Giá T.TTỀN",
-        "cer": 0.8056
+        "pred": "Hoàng đào đá xay (M) 1 39 000 39 000",
+        "cer": 0.8889
       }
     }
   },
@@ -5134,13 +4954,13 @@
     "failed_fields": {
       "seller": {
         "gt": "BIG C LONG BIEN",
-        "pred": "SAN PHAM GIA TRI",
-        "cer": 0.9333
+        "pred": "Cty TNHH TMOT-DV Sthi Big C ThangLong BIG C LONG BIEN",
+        "cer": 2.5333
       },
       "address": {
         "gt": "Cty TNHH TMQT DV Sthi Big C Thang Long, 222 Trần Duy Hung, cau Giay, Ha Noi",
-        "pred": "Cty TNHH TMOT-DV Sthi Big C ThangLong BIG C LONG BIEN 222 Tran Duy Hung, Cau Giay Ha No1 Ma so thue: 0100956381-",
-        "cer": 0.5867
+        "pred": "222 Tran Duy Hung, Cau Giay Ha No1 Ma so thue: 0100956381-",
+        "cer": 0.8
       }
     }
   },
@@ -5224,12 +5044,12 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Mặt hàng ơn giá SL T.TTiển",
-        "cer": 2.2727
+        "pred": "VÀ VINH TNH TỔ 8 KHU 38 CẦM TRUNG)",
+        "cer": 2.5455
       },
       "address": {
         "gt": "VM+ QNH Tổ 8 Khu 3B Cẩm Trung Tổ B, Khu 3B, P. Cẩm Trung TP.Cẩm Phả, T.Quảng Ninh",
-        "pred": "VÀ VINH TNH TỔ 8 KHU 38 CẦM TRUNG) Vincommerce TP. CẢM PHÁ, T. QUẢNG HINH Tố 8, Khu 38, P. Cảm Trưng",
+        "pred": "Vincommerce TP. CẢM PHÁ, T. QUẢNG HINH Tố 8, Khu 38, P. Cảm Trưng",
         "cer": 0.716
       }
     }
@@ -5259,8 +5079,8 @@
     "failed_fields": {
       "address": {
         "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tcl: Chợ Sủi Phủ Thị Gia Lâm",
-        "cer": 0.2609
+        "pred": "Chợ Sủi Phủ Thị Gia Lâm",
+        "cer": 0.0435
       }
     }
   },
@@ -5279,8 +5099,8 @@
       },
       "address": {
         "gt": "VN+ QNH 1060-1062 Trần Phú Số 10404062 Đường Trần Phú TP. Cẩm Phả, Quảng Ninh",
-        "pred": "V194 ONH 1080-1062 Trần Phú 1060-1062 Đường Tràn Phú UnCommerce TP. Cảm Phả, Quảng Ninh",
-        "cer": 0.3117
+        "pred": "1060-1062 Đường Tràn Phú UnCommerce TP. Cảm Phả, Quảng Ninh",
+        "cer": 0.5195
       }
     }
   },
@@ -5380,36 +5200,6 @@
     }
   },
   {
-    "img_id": "mcocr_public_145014zwyas.jpg",
-    "condition": "clean",
-    "anno_image_quality": 0.806,
-    "blur_score": 288.91,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": 0.0,
-    "failed_fields": {
-      "seller": {
-        "gt": "NHÀ SÁCH GD-TC CẨM PHẢ",
-        "pred": "HẠI QUOWID 0000 P000'9 PO POOO'S",
-        "cer": 1.2727
-      },
-      "address": {
-        "gt": "ĐC: 212 Đường Trần Phú-Cẩm Phả",
-        "pred": "BUYYUUL XS I O 1 DAA 5 luộc buy",
-        "cer": 0.9333
-      },
-      "timestamp": {
-        "gt": "Thời gian: 09:41:46 - 11/08/2020",
-        "pred": "0208/80/11-91:16",
-        "cer": 1.2
-      },
-      "total": {
-        "gt": "Tống số thanh toán 5.000đ",
-        "pred": "1970",
-        "cer": 0.75
-      }
-    }
-  },
-  {
     "img_id": "mcocr_public_145014qifdw.jpg",
     "condition": "clean",
     "anno_image_quality": 0.88,
@@ -5439,23 +5229,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "GIÓI LẠI QUY HỆ HO HNO HWA UOG WE) T 19 300 gioa nuy va quynh buynh 1 tedd wep di LIEELOOO:H EIZIZO60:HIAN ugilin 006-EE 1221156//009 20 quey bupny quex Bai oun 000-6 Seners 006'Zt 0 006-11 006?60 00010 (1919 9ny 1996 oeq ep pie) 1296xxxxxxxxxxxxxxx LIEE2000100958000 Kebu Buoj upp eou 19nx 140 Kep owes usy 14m panssy 09 llim 0910auy xel IVI HỆN HÀY HÀ HOÀN THỊ HẠI THỊ HIỆN WON'FJEWULA SOFISQOM 99899012",
-        "cer": 36.0909
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "DA khu DCLB coc 8, P. Cẩm Sơn TP. Cẩm Phả, T.Quảng Ninh",
-        "pred": "GIÓI LẠI QUY HỆ HO HNO HWA UOG WE) T 19 300 gioa nuy va quynh buynh 1 tedd wep di LIEELOOO:H EIZIZO60:HIAN ugilin 006-EE 1221156//009 20 quey bupny quex Bai oun 000-6 Seners 006'Zt 0 006-11 006?60 00010 (1919 9ny 1996 oeq ep pie) 1296xxxxxxxxxxxxxxx LIEE2000100958000 Kebu Buoj upp eou 19nx 140 Kep owes usy 14m panssy 09 llim 0910auy xel IVI HỆN HÀY HÀ HOÀN THỊ HẠI THỊ HIỆN WON'FJEWULA SOFISQOM 99899012",
-        "cer": 6.8182
-      },
-      "timestamp": {
-        "gt": "Ngày bán: 14/08/2020 19:55",
-        "pred": "",
-        "cer": 1.0
-      },
-      "total": {
-        "gt": "TỔNG TIỀN PHẢI T.TOÁN 42.900",
-        "pred": "8111088",
-        "cer": 1.2
+        "pred": "VM4 QNH Dự án KDC lần biên cọc 6 VinCommerce DA Khu DCLB cọc 8, P. Cảm Sơn TP. Cảm Phà, T. Quảng Ninh",
+        "cer": 0.9091
       }
     }
   },
@@ -5506,11 +5286,6 @@
         "gt": "MINIMART ANAN",
         "pred": "MINIMARTANAN",
         "cer": 0.0769
-      },
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
       }
     }
   },
@@ -5524,13 +5299,13 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ:",
-        "pred": "Payoo",
-        "cer": 1.0
+        "pred": "Địa uii",
+        "cer": 0.8182
       },
       "address": {
         "gt": "Dia Chi Tổ 8 KHU 3B, P.CAM TRUNG",
-        "pred": "Địa uii 10 3 Nhi B, P.CẦN TRUNG,11",
-        "cer": 0.4688
+        "pred": "10 3 Nhi B, P.CẦN TRUNG,11",
+        "cer": 0.5938
       }
     }
   },
@@ -5594,13 +5369,18 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH CNH TÔ 7, KHU MINH TIẾN A",
-        "cer": 2.2727
+        "pred": "quấy :001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+ CNH Tổ 7. Khu Minh Tiến A Tổ 7, khu Minh Tiến A P. Cẩm Bình, TP Cẩm Phả, QNH",
         "pred": "VINH CNH TÔ 7, KHU MINH TIẾN A Vincommerce 1. Căm Bình, TP. Cảm Pha, QNH Tô 7, Khu Mình Bần A",
         "cer": 0.625
+      },
+      "total": {
+        "gt": "HỒNG TIẾN PHẢI T.TOÁN 88.700",
+        "pred": "40.700",
+        "cer": 0.4
       }
     }
   },
@@ -5614,8 +5394,8 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ",
-        "pred": "TÊN MỊ LỊ: VGRLIINAN, 1597 VINH",
-        "cer": 2.5
+        "pred": "TÊN MỊ LỊ:",
+        "cer": 0.5
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ: TO 8 KHU 3B P CAM TRUNG CẨM PHẢ QUẢNG NINH",
@@ -5641,21 +5421,6 @@
         "gt": "ĐC: 212 Đường Trần Phú-Cẩm Phả",
         "pred": "Đ0: 212 Đường Trần Phú-Cẩm Phả",
         "cer": 0.0333
-      }
-    }
-  },
-  {
-    "img_id": "mcocr_public_145014evdcm.jpg",
-    "condition": "low_quality",
-    "anno_image_quality": 0.617,
-    "blur_score": 782.09,
-    "glare_ratio": 0.0,
-    "skew_angle_deg": 0.0,
-    "failed_fields": {
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
       }
     }
   },
@@ -5689,8 +5454,8 @@
       },
       "address": {
         "gt": "Co.opMart NGUYEN DINH CHIEU",
-        "pred": "DT:39301384 Co.opmart nguyen dinh chieu 168 Nguyên Dinh Chieu 0.3 Ma so thue: 0305112762",
-        "cer": 2.2593
+        "pred": "08938500402562 K.uot Agi 100M Gia goc: 6,500.00 78,000.00",
+        "cer": 1.8519
       },
       "timestamp": {
         "gt": "Ngày: 21/05/2020 9:13:55",
@@ -5787,15 +5552,10 @@
     "glare_ratio": 0.0001,
     "skew_angle_deg": -1.03,
     "failed_fields": {
-      "seller": {
-        "gt": "VinCommerce",
-        "pred": "VM Thu Nhiên",
-        "cer": 1.0
-      },
       "address": {
         "gt": "VM+QNH 112 Thanh Niên TP. Cẩm Phả, Quảng Ninh Số 112 Thanh Niên, P. Cẩm Thành",
-        "pred": "VM Thu Nhiên Số 112 Thanh Hiên, P. Cảm Thành Vincommerce TP. Câm Phả, Quảng Ninh",
-        "cer": 0.6623
+        "pred": "Số 112 Thanh Hiên, P. Cảm Thành TP. Câm Phả, Quảng Ninh",
+        "cer": 0.5974
       }
     }
   },
@@ -5824,8 +5584,8 @@
     "failed_fields": {
       "address": {
         "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Làm",
-        "cer": 0.2609
+        "pred": "Chợ Sủi Phú Thị Gia Làm",
+        "cer": 0.0435
       }
     }
   },
@@ -5889,8 +5649,8 @@
     "failed_fields": {
       "seller": {
         "gt": "TEN DAI LY VGK VINMART 4987 VMQMH",
-        "pred": "TÊN ĐẠI LY: VGR VINMART, 1987 UNGNH",
-        "cer": 0.3333
+        "pred": "TÊN ĐẠI LY:",
+        "cer": 0.7879
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ: TỔ 8 KHU 3B P.CẨM TRUNG CAM PHA QUANG NINH",
@@ -5914,8 +5674,8 @@
     "failed_fields": {
       "address": {
         "gt": "248 Cổ Bi - Gia Lâm - Hà Nội",
-        "pred": "0945984733",
-        "cer": 1.0
+        "pred": "Địa chỉ:",
+        "cer": 0.8929
       }
     }
   },
@@ -5936,6 +5696,11 @@
         "gt": "Ngày : 14/08/2020 - Giờ: 10:42",
         "pred": "",
         "cer": 1.0
+      },
+      "total": {
+        "gt": "Tổng tiền phải trả: 28,000 28,000",
+        "pred": "30,000",
+        "cer": 0.4
       }
     }
   },
@@ -5949,8 +5714,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Mặt hàng ơn giá SL Totiên",
-        "cer": 2.1818
+        "pred": "Quầy:001",
+        "cer": 1.0
       },
       "address": {
         "gt": "VM+QNH Tổ 8, khu 3B, P.Cẩm Trung Tổ 8, Khu 3B, P. Cẩm Trung TP.Cẩm Phả, T.Quảng Ninh",
@@ -6019,13 +5784,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VINH ONH 1090-1082 Trần Phú Tr",
-        "cer": 2.2727
+        "pred": "Vincommerce TP. Cảm Phá, Quảng Ninh",
+        "cer": 2.1818
       },
       "address": {
         "gt": "VM+QNH 1060-1062 Trần Phú Số 1080-1082 Đường Trần Phú TP. Cẩm Phả, Quảng Ninh",
-        "pred": "VINH ONH 1090-1082 Trần Phú Tr Số 1080-1082 Đương Trần Phủ Vincommerce TP. Cảm Phá, Quảng Ninh",
-        "cer": 0.3377
+        "pred": "Số 1080-1082 Đương Trần Phủ",
+        "cer": 0.6753
       }
     }
   },
@@ -6136,6 +5901,11 @@
         "gt": "NHÀ SÁCH GD-TC CẨM PHẢ",
         "pred": "NHÀ SÁCH GD-TC CẤM PHẢ",
         "cer": 0.0455
+      },
+      "total": {
+        "gt": "Tổng số thanh toán: 98.000đ",
+        "pred": "88.000",
+        "cer": 0.2
       }
     }
   },
@@ -6219,13 +5989,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VIỆT ONH TỎ 7, KHU MINH TIẾN A",
-        "cer": 2.3636
+        "pred": "Vincommerce P, Cầm Bình, TP. Cầm Phà, Qua",
+        "cer": 2.7273
       },
       "address": {
         "gt": "VM+ QNH Tổ 7, khu Minh Tiến A VM+ QNH Tổ 7, khu Minh Tiến A P. Cẩm Bình, TP. Cẩm Phả, QNH",
-        "pred": "VIỆT ONH TỎ 7, KHU MINH TIẾN A Tô 7, Khu Minh Tiền A Vincommerce P, Cầm Bình, TP. Cầm Phà, Qua",
-        "cer": 0.3708
+        "pred": "VIỆT ONH TỎ 7, KHU MINH TIẾN A Tô 7, Khu Minh Tiền A",
+        "cer": 0.5056
       }
     }
   },
@@ -6254,13 +6024,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VIN4 QNH TÔ 7, KHU MINH TIẾN A",
-        "cer": 2.3636
+        "pred": "Mincommerce Chm Bình, TP Tiếm Phá, QNH",
+        "cer": 2.5455
       },
       "address": {
         "gt": "VM+ QNH Tổ 7, Khu Minh Tiến A Tổ 7, Khu Minh Tiến A P.Cẩm Bình, TP.Cẩm Phả, QNH",
-        "pred": "VIN4 QNH TÔ 7, KHU MINH TIẾN A Tố 7 Khu Minh Tiến A Mincommerce Chm Bình, TP Tiếm Phá, QNH",
-        "cer": 0.3038
+        "pred": "VIN4 QNH TÔ 7, KHU MINH TIẾN A Tố 7 Khu Minh Tiến A",
+        "cer": 0.4304
       }
     }
   },
@@ -6309,8 +6079,8 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "1941 1008168 Kin Ging",
-        "cer": 1.9091
+        "pred": "Quây 001",
+        "cer": 1.0
       },
       "address": {
         "gt": "Số: CCB ngõ 168 Kim Giang P.Đại Kim, Q.Hoàng Mai, HN",
@@ -6339,8 +6109,8 @@
       },
       "address": {
         "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lam",
-        "cer": 0.2609
+        "pred": "Chợ Sủi Phú Thị Gia Lam",
+        "cer": 0.0435
       }
     }
   },
@@ -6399,13 +6169,13 @@
     "failed_fields": {
       "seller": {
         "gt": "TÊN ĐẠI LÝ VGH_VINMART_4939_VMQNH",
-        "pred": "TÊN ĐẠI LÌ: VGRLVINNART 4500 UUNINH",
-        "cer": 0.4242
+        "pred": "TÊN ĐẠI LÌ:",
+        "cer": 0.7273
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ: 2060-2062 TRẦN PHÚ CAM PHA QUANG NINH",
-        "pred": "MẠ LÝ:: 2060-2062 TRAN PHI",
-        "cer": 0.5849
+        "pred": "MẠ LÝ:: 2060-2062 TRAN PHI NGÀY: 1100/2020 GIỜ: CAM PHA QUANG NINH 12:01:37",
+        "cer": 0.8113
       },
       "timestamp": {
         "gt": "NGÀY 14/08/2020 600đ 22:04:37",
@@ -6414,7 +6184,7 @@
       },
       "total": {
         "gt": "TỔNG CỘNG VND 419,339",
-        "pred": "119,339",
+        "pred": "19,339",
         "cer": 0.1667
       }
     }
@@ -6434,8 +6204,8 @@
       },
       "address": {
         "gt": "186 Cây Trâm, P.11, Q.Gò Vấp, TP.HCM",
-        "pred": "Tên món SL Đ.GIÁ T.TIÊN",
-        "cer": 0.8056
+        "pred": "Cà phê trà xanh (L) 1 45 000 45 000",
+        "cer": 0.8333
       },
       "total": {
         "gt": "Tiên Thanh Toán: 64 000 CASH(VND) - 64 000",
@@ -6469,13 +6239,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VM HINH 32 Láng Trung",
-        "cer": 1.5455
+        "pred": "WinCommerce",
+        "cer": 0.0909
       },
       "address": {
         "gt": "VM+ HNI 32 Láng Trung số 32 Ngô Láng Trung, P.Lăng Ha Q.Đống Đa , Hà Nội",
-        "pred": "VM HINH 32 Láng Trung Số 32 ngô Láng Trung, P. Láng Hạ WinCommerce Q. Đồng Đa, Hà Nội",
-        "cer": 0.2917
+        "pred": "Số 32 ngô Láng Trung, P. Láng Hạ Q. Đồng Đa, Hà Nội",
+        "cer": 0.3889
       },
       "total": {
         "gt": "TỔNG TIỀN PHẢI T.TOÁN",
@@ -6511,11 +6281,6 @@
         "gt": "MINIMART ANAN",
         "pred": "MINIMARTANAN",
         "cer": 0.0769
-      },
-      "address": {
-        "gt": "Chợ Sủi Phú Thị Gia Lâm",
-        "pred": "Tel: Chợ Sủi Phú Thị Gia Lâm",
-        "cer": 0.2174
       }
     }
   },
@@ -6634,8 +6399,8 @@
     "failed_fields": {
       "seller": {
         "gt": "Co.opXtra LINH TRUNG Coop xtra",
-        "pred": "cospxtra Co.opxtra linh TRUNG",
-        "cer": 0.6333
+        "pred": "Co.opxtra linh TRUNG",
+        "cer": 0.3333
       },
       "address": {
         "gt": "934 Quoc Lo 1A, P.Linh Trung, Q.Thu Duc",
@@ -6659,18 +6424,38 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "Vi 4 Vi 4 Ho Sự án KDC lấn biên cọc t",
-        "cer": 2.9091
+        "pred": "VinCommerce TP. Cảm Phá, T. Quảng Ninh",
+        "cer": 2.4545
       },
       "address": {
         "gt": "VM+ QNH Dự án KDC lấn biển cọc 6 DA khu DCLB cọc 8, P.Cẩm Sơn TP. Cẩm Phả, T.Quảng Ninh",
-        "pred": "Vi 4 Vi 4 Ho Sự án KDC lấn biên cọc t DA Khu OC18 cọc 8, P. Cảm Sơn VinCommerce TP. Cảm Phá, T. Quảng Ninh",
-        "cer": 0.3678
+        "pred": "Vi 4 Vi 4 Ho Sự án KDC lấn biên cọc t DA Khu OC18 cọc 8, P. Cảm Sơn",
+        "cer": 0.4943
       },
       "timestamp": {
         "gt": "Ngày bán: 12/08/2020 18:37",
         "pred": "22/08/2020 18:37",
         "cer": 0.0625
+      }
+    }
+  },
+  {
+    "img_id": "mcocr_public_145013lkpwc.jpg",
+    "condition": "low_quality",
+    "anno_image_quality": 0.54,
+    "blur_score": 696.09,
+    "glare_ratio": 0.0,
+    "skew_angle_deg": -1.12,
+    "failed_fields": {
+      "seller": {
+        "gt": "Xuân",
+        "pred": "Thanh Xuân",
+        "cer": 1.5
+      },
+      "timestamp": {
+        "gt": "Ngày/ giờ vào: 04.10.2020 13.19 Ngày giờ giờ ra: 04.10.2020 13.21",
+        "pred": "04.10.2020 04:10",
+        "cer": 0.6
       }
     }
   },
@@ -6707,24 +6492,9 @@
     "glare_ratio": 0.0,
     "skew_angle_deg": 0.0,
     "failed_fields": {
-      "seller": {
-        "gt": "NHÀ SÁCH GD-TC CẨM PHẢ",
-        "pred": "HUY THI TH P000 01 P000 07 PO P000 07",
-        "cer": 1.4091
-      },
-      "address": {
-        "gt": "ĐC: 212 Đường Trần Phú-Cẩm Phả",
-        "pred": "HUY THI TH P000 01 P000 07 PO P000 07",
-        "cer": 1.0333
-      },
-      "timestamp": {
-        "gt": "Thời gian 08:27:44 - 11/08/2020",
-        "pred": "",
-        "cer": 1.0
-      },
       "total": {
         "gt": "Tổng số thanh toán",
-        "pred": "1914",
+        "pred": "40.000",
         "cer": 1.0
       }
     }
@@ -6757,15 +6527,10 @@
     "glare_ratio": 0.0,
     "skew_angle_deg": 0.0,
     "failed_fields": {
-      "seller": {
-        "gt": "VinCommerce",
-        "pred": "VIN4 HNI TDP 2 MỆ Tri Thương",
-        "cer": 2.0909
-      },
       "address": {
         "gt": "VM+ HNI TDP 2 Mễ Trí Thương TDP 2 Mễ Tri thương, P.Mễ Trí Q. Nam Từ Liêm, Hà Nội",
-        "pred": "VIN4 HNI TDP 2 MỆ Tri Thương TDP 2 Mề Trí Thương, P. Mê Trí VinCommerce Qua Nam Từ Liêm, Hà Nội",
-        "cer": 0.2875
+        "pred": "VIN4 HNI TDP 2 MỆ Tri Thương TDP 2 Mề Trí Thương, P. Mê Trí",
+        "cer": 0.4
       }
     }
   },
@@ -7024,8 +6789,8 @@
     "failed_fields": {
       "seller": {
         "gt": "Saigon Co.op Co.op Food HN THE K-PARK",
-        "pred": "Co.op Food HN THE K-PARK",
-        "cer": 0.3514
+        "pred": "Saigon Cô. PP Co.op Food HN THE K-PARK",
+        "cer": 0.0811
       },
       "address": {
         "gt": "Tang 1, SH42 - Toa K3, Cong trinh chung cu Het hop dich vu tren o dat H-CT2 thuoc Du an Dau tu xay dung Khu nha o Hi Brand tai Khu do thi moi Van Phu, P. Phu La, Q. Ha Dong, Tp Ha Noi",
@@ -7089,13 +6854,13 @@
     "failed_fields": {
       "seller": {
         "gt": "VinCommerce",
-        "pred": "VIN4 CNH 112 Thanh Niên",
-        "cer": 1.7273
+        "pred": "Wincommerce",
+        "cer": 0.0909
       },
       "address": {
         "gt": "VMH+QNH 112 Thanh Niên Số 112 Thanh Niên. P. Cẩm Thành Tp. Cẩm Phả, Quảng Ninh",
-        "pred": "VIN4 CNH 112 Thanh Niên Số 112 Thanh Niên, P. Câm Thanh Wincommerce TP. Căm Phả, Quảng Ninh",
-        "cer": 0.2692
+        "pred": "VIN4 CNH 112 Thanh Niên Số 112 Thanh Niên, P. Câm Thanh TP. Căm Phả, Quảng Ninh",
+        "cer": 0.1154
       }
     }
   },
@@ -7239,8 +7004,8 @@
     "failed_fields": {
       "seller": {
         "gt": "TIEN DAI LY VGH_VINMART_4987_VMQNH",
-        "pred": "TÊN ĐẠI LY VGR VINNART 1987 VIỆNH",
-        "cer": 0.3529
+        "pred": "TÊN ĐẠI LY",
+        "cer": 0.7941
       },
       "address": {
         "gt": "ĐỊA CHỈ ĐẠI LÝ: TỔ 8, khu 3B, P.CẨM TRUNG CAM PHA QUANG NINH",

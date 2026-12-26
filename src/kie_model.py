@@ -17,7 +17,7 @@ from src.kie import (
     TOTAL_WEAK,
     WATERMARK_NOISE,
     _build_visual_lines_from_rows,
-    clean_timestamp_match,
+    extract_timestamp_from_line,
     find_seller,
     find_timestamp,
     find_total,
@@ -121,7 +121,8 @@ class ReceiptLineKIEModel(nn.Module):
     PyTorch neural KIE line classifier combining:
       1. Multi-scale character-level 1D CNN encoder (k=3 & k=5) over Vietnamese line text
       2. 20D spatial layout, vertical gap & lexical feature projection
-      3. Receipt-level 2-layer Bidirectional GRU so each line attends to neighboring lines
+      3. Receipt-level 2-layer Bidirectional GRU + Residual Multi-Head Self-Attention
+         so every line attends both sequentially and globally across the receipt
     """
 
     def __init__(self, vocab_size=CHAR_VOCAB_SIZE, layout_dim=NUM_LAYOUT_FEATS, num_classes=NUM_KIE_CLASSES):
@@ -152,6 +153,13 @@ class ReceiptLineKIEModel(nn.Module):
             batch_first=True,
             dropout=0.2,
         )
+        self.line_attn = nn.MultiheadAttention(
+            embed_dim=256,
+            num_heads=4,
+            dropout=0.15,
+            batch_first=True,
+        )
+        self.attn_norm = nn.LayerNorm(256)
         self.classifier = nn.Sequential(
             nn.Dropout(0.25),
             nn.Linear(256, num_classes),
@@ -174,14 +182,33 @@ class ReceiptLineKIEModel(nn.Module):
         fused = torch.cat([char_vec, layout_vec], dim=-1)
 
         seq_out, _ = self.line_gru(fused)                # (B, L, 256)
-        logits = self.classifier(seq_out)                # (B, L, 5)
+
+        # Mask padded sequence positions cleanly during batched training
+        pad_mask = (char_ids.sum(dim=-1) == 0) & (layout_feats.abs().sum(dim=-1) == 0)
+        if pad_mask.any():
+            # Never mask all tokens in a row (guards against NaN softmax)
+            all_masked = pad_mask.all(dim=-1)
+            if all_masked.any():
+                pad_mask = pad_mask.clone()
+                pad_mask[all_masked, 0] = False
+            attn_out, _ = self.line_attn(seq_out, seq_out, seq_out, key_padding_mask=pad_mask, need_weights=False)
+        else:
+            attn_out, _ = self.line_attn(seq_out, seq_out, seq_out, need_weights=False)
+
+        ctx_out = self.attn_norm(seq_out + attn_out)     # (B, L, 256)
+        logits = self.classifier(ctx_out)                # (B, L, 5)
         return logits
 
 
-def _select_contiguous_span(idxs, probs, cls_idx, max_len=2):
-    """Pick the highest-scoring contiguous span (len <= max_len) to avoid merging disjoint lines."""
+def _select_contiguous_span(idxs, probs, cls_idx, max_len=2, skip_idxs=None):
+    """
+    Pick the highest-scoring contiguous span (len <= max_len).
+    Optional `skip_idxs` lets multi-line right-column ADDRESS spans bridge over
+    an interleaved left-column SELLER box (e.g. VinCommerce 2-column headers).
+    """
     if not idxs:
         return []
+    skip_set = set(skip_idxs or ())
     best_span = [idxs[0]]
     best_score = float(probs[idxs[0], cls_idx])
     for pos, start_idx in enumerate(idxs):
@@ -191,11 +218,14 @@ def _select_contiguous_span(idxs, probs, cls_idx, max_len=2):
             best_score = score
             best_span = list(span)
         cur = start_idx
-        for k in range(1, max_len):
-            if pos + k < len(idxs) and idxs[pos + k] == cur + 1:
-                cur += 1
-                span.append(cur)
-                score += float(probs[cur, cls_idx])
+        for nxt in idxs[pos + 1:]:
+            if len(span) >= max_len:
+                break
+            between = range(cur + 1, nxt)
+            if all(b in skip_set for b in between):
+                span.append(nxt)
+                cur = nxt
+                score += float(probs[nxt, cls_idx])
                 if score > best_score:
                     best_score = score
                     best_span = list(span)
@@ -239,17 +269,31 @@ def decode_neural_predictions(visual_lines, probs):
             return False
         return len(txt) >= 3
 
-    # 1. ADDRESS: contiguous high-confidence ADDRESS lines in upper 65% of receipt (up to 3 wrapped lines)
+    # 1. SELLER: contiguous high-confidence top-header SELLER lines (excluding item/barcode/noise rows)
+    top_limit = min(num_lines, max(5, int(num_lines * 0.38)))
+    seller_candidates = [
+        i for i in range(top_limit)
+        if pred_classes[i] == LABEL_TO_IDX['SELLER']
+        and probs[i, LABEL_TO_IDX['SELLER']] >= 0.58
+        and _is_clean_seller_line(i)
+    ]
+    seller_idxs = _select_contiguous_span(seller_candidates, probs, LABEL_TO_IDX['SELLER'], max_len=2)
+    seller_idx_set = set(seller_idxs)
+
+    # 2. ADDRESS: contiguous high-confidence ADDRESS lines in upper 65% (bridging interleaved 2-col SELLER box)
     addr_limit = min(num_lines, max(6, int(num_lines * 0.65)))
     addr_candidates = [
         i for i in range(addr_limit)
-        if pred_classes[i] == LABEL_TO_IDX['ADDRESS']
+        if i not in seller_idx_set
+        and pred_classes[i] == LABEL_TO_IDX['ADDRESS']
         and probs[i, LABEL_TO_IDX['ADDRESS']] >= 0.55
         and _is_clean_address_line(i)
     ]
-    addr_idxs = _select_contiguous_span(addr_candidates, probs, LABEL_TO_IDX['ADDRESS'], max_len=3)
+    addr_idxs = _select_contiguous_span(
+        addr_candidates, probs, LABEL_TO_IDX['ADDRESS'], max_len=3, skip_idxs=seller_idx_set
+    )
     if not addr_idxs:
-        clean_addr = [i for i in range(addr_limit) if _is_clean_address_line(i)]
+        clean_addr = [i for i in range(addr_limit) if i not in seller_idx_set and _is_clean_address_line(i)]
         if clean_addr:
             best_i = max(clean_addr, key=lambda i: float(probs[i, LABEL_TO_IDX['ADDRESS']]))
             addr_idxs = [best_i]
@@ -270,15 +314,6 @@ def decode_neural_predictions(visual_lines, probs):
     addr_conf = round(float(np.mean([probs[i, LABEL_TO_IDX['ADDRESS']] for i in addr_idxs])), 4)
     address_res = FieldResult(value=' '.join(addr_parts), confidence=addr_conf, source_line=' | '.join(addr_parts))
 
-    # 2. SELLER: contiguous high-confidence top-header SELLER lines (excluding item/barcode/noise rows)
-    top_limit = min(num_lines, max(5, int(num_lines * 0.35)))
-    seller_candidates = [
-        i for i in range(top_limit)
-        if pred_classes[i] == LABEL_TO_IDX['SELLER']
-        and probs[i, LABEL_TO_IDX['SELLER']] >= 0.60
-        and _is_clean_seller_line(i)
-    ]
-    seller_idxs = _select_contiguous_span(seller_candidates, probs, LABEL_TO_IDX['SELLER'], max_len=2)
     if seller_idxs:
         seller_parts = list(dict.fromkeys(visual_lines[i]['text'].strip() for i in seller_idxs))
         seller_conf = round(float(np.mean([probs[i, LABEL_TO_IDX['SELLER']] for i in seller_idxs])), 4)
@@ -309,20 +344,17 @@ def decode_neural_predictions(visual_lines, probs):
         if p_ts < 0.15:
             continue
         line_txt = visual_lines[idx]['text']
-        for pat in TIMESTAMP_PATTERNS:
-            m = re.search(pat, line_txt, flags=re.IGNORECASE)
-            if m:
-                val = clean_timestamp_match(m.group(0))
-                has_time = 1 if ':' in val else 0
-                score = (has_time, p_ts)
-                if best_ts_score is None or score > best_ts_score:
-                    best_ts_score = score
-                    timestamp_res = FieldResult(
-                        value=val,
-                        confidence=round(p_ts, 4),
-                        source_line=line_txt,
-                    )
-                break
+        val = extract_timestamp_from_line(line_txt)
+        if val:
+            has_time = 1 if ':' in val else 0
+            score = (has_time, p_ts)
+            if best_ts_score is None or score > best_ts_score:
+                best_ts_score = score
+                timestamp_res = FieldResult(
+                    value=val,
+                    confidence=round(p_ts, 4),
+                    source_line=line_txt,
+                )
     if not timestamp_res.value:
         timestamp_res = find_timestamp(visual_lines)
 

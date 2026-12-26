@@ -302,3 +302,52 @@ def test_evaluate_split_has_zero_leakage():
     assert train_ids.isdisjoint(val_ids)
     assert train_ids.isdisjoint(test_ids)
     assert val_ids.isdisjoint(test_ids)
+
+
+def test_two_column_header_split_and_gio_timestamp():
+    from src.kie import extract_timestamp_from_line
+
+    # 2-column VinCommerce header: left logo separated by wide gap from right address stack
+    boxes = [
+        _box("VM+ QNH 1060-1082 Trần Phú", 250, 20, 400, 40),
+        _box("Số 1060-1062 Đường Trần Phú", 250, 48, 400, 68),
+        _box("VinCommerce", 100, 76, 205, 96),
+        _box("TP. Cẩm Phả, Quảng Ninh", 255, 76, 405, 96),
+        _box("NGÀY: 11/08/2020 GIỜ: 17:29:33", 100, 140, 380, 160),
+        _box("TỔNG THANH TOÁN:", 100, 320, 250, 342),
+        _box("145.000đ", 360, 320, 440, 342),
+    ]
+    rows = sort_boxes_reading_order(boxes)
+    row_texts = [' '.join(b.text for b in r) for r in rows]
+    # Left logo & right address must be split into separate rows, while total row stays merged
+    assert "VinCommerce" in row_texts
+    assert "TP. Cẩm Phả, Quảng Ninh" in row_texts
+    assert "TỔNG THANH TOÁN: 145.000đ" in row_texts
+
+    assert extract_timestamp_from_line("NGÀY: 11/08/2020 GIỜ: 17:29:33") == "11/08/2020 17:29:33"
+    assert extract_timestamp_from_line("Ngày 09.10.2020 Giờ vào: 18.42") == "09.10.2020 18:42"
+    assert extract_timestamp_from_line("Ngày 17 tháng 08 năm 2020") == "Ngày 17 tháng 08 năm 2020"
+
+
+def test_detect_and_orient_recovers_sideways_page():
+    from src.ocr import TextDetector
+
+    # Stub detector returning vertical boxes initially, then horizontal after 90-deg CW rotation
+    det = TextDetector(backend='opencv')
+    calls = {'n': 0}
+
+    def fake_detect(img):
+        calls['n'] += 1
+        if calls['n'] == 1:
+            # 4 strongly vertical boxes (h=120, w=20)
+            return [([[x, 20], [x + 20, 20], [x + 20, 140], [x, 140]], 0.95) for x in (40, 90, 140, 190)]
+        # After 90-deg CW rotation, horizontal boxes (w=120, h=20)
+        return [([[20, y], [140, y], [140, y + 20], [20, y + 20]], 0.95) for y in (40, 90, 140, 190)]
+
+    det.detect = fake_detect
+    det.rapid_cls = None
+    sideways = np.full((300, 500, 3), 240, dtype=np.uint8)
+    oriented, boxes, rot_deg = det.detect_and_orient(sideways)
+    assert rot_deg == 90
+    assert oriented.shape[:2] == (500, 300)
+    assert len(boxes) == 4

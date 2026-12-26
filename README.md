@@ -7,7 +7,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-End-to-end Vietnamese receipt OCR and structured Key Information Extraction pipeline built and evaluated on **all 947 valid 4-field receipts** of the real **Kaggle MC-OCR 2021** dataset (**447 train / 100 val / 400 strictly held-out test**). Combines **OpenCV preprocessing**, **PaddleOCR DBNet (ONNX)** detection, **VietOCR** recognition, and a custom **PyTorch Char-CNN + 2D Layout BiGRU line classifier (`ReceiptLineKIEModel`)** trained on an RTX 3060 GPU, served via **FastAPI, Pydantic, Streamlit, pytest + GitHub Actions CI, and Docker Compose**.
+End-to-end Vietnamese receipt OCR and structured Key Information Extraction pipeline built and evaluated on **all 947 valid 4-field receipts** of the real **Kaggle MC-OCR 2021** dataset (**447 train / 100 val / 400 strictly held-out test**). Combines **OpenCV preprocessing**, **automatic 0°/90°/180°/270° page orientation recovery**, **PaddleOCR DBNet (ONNX)** detection, **VietOCR** recognition, and a custom **PyTorch Multi-Scale Char-CNN + 20D Layout BiGRU + Multi-Head Self-Attention line classifier (`ReceiptLineKIEModel`)** trained on an RTX 3060 GPU, served via **FastAPI, Pydantic, Streamlit, pytest + GitHub Actions CI, and Docker Compose**.
 
 ---
 
@@ -21,15 +21,14 @@ End-to-end Vietnamese receipt OCR and structured Key Information Extraction pipe
 ```json
 {
   "fields": {
-    "seller": { "value": "MINIMART ANAN", "confidence": 0.9172, "source_line": "MINIMART ANAN" },
-    "address": { "value": "Chợ Sủi Phú Thị Gia Lâm", "confidence": 0.8971, "source_line": "Chợ Sủi Phú Thị Gia Lâm" },
-    "timestamp": { "value": "10/08/2020-17:12", "confidence": 0.8802, "source_line": "SỐ GD: 000AC2212008001287 Ngày: 10/08/2020-17:12" },
-    "total": { "value": "42,000", "confidence": 0.9193, "source_line": "Tổng tiền 42,000" },
+    "seller": { "value": "MINIMART ANAN", "confidence": 0.9779, "source_line": "MINIMART ANAN" },
+    "address": { "value": "Chợ Sủi Phú Thị Gia Lâm", "confidence": 0.9592, "source_line": "Chợ Sủi Phú Thị Gia Lâm" },
+    "timestamp": { "value": "10/08/2020-17:12", "confidence": 0.9706, "source_line": "SỐ GD: 000AC2212008001287 Ngày: 10/08/2020-17:12" },
+    "total": { "value": "42,000", "confidence": 0.9506, "source_line": "Tổng cộng: 42,000" },
     "total_amount_vnd": 42000
   },
   "backend": "det:paddle_onnx+rec:vietocr+kie:neural",
-  "preprocess_used": true,
-  "latency_ms": 744.74
+  "preprocess_used": true
 }
 ```
 
@@ -41,10 +40,10 @@ End-to-end Vietnamese receipt OCR and structured Key Information Extraction pipe
 
 ```mermaid
 flowchart LR
-    A["Real MC-OCR Receipt"] --> B["OpenCV Preprocess\n(Resize, Deskew, CLAHE)"]
-    B --> C["Text Detection\n(PaddleOCR PP-OCRv4 DBNet ONNX)"]
+    A["Real MC-OCR Receipt"] --> B["OpenCV Preprocess\n(EXIF, Resize, Deskew, CLAHE)"]
+    B --> C["Text Detection & Orientation\n(PaddleOCR DBNet + 0°/90°/180°/270° Cls ONNX)"]
     C --> D["Text Recognition\n(VietOCR vgg_seq2seq / ONNX CNN opt-in)"]
-    D --> E["Trained PyTorch Neural KIE\n(Char 1D-CNN + 2D Layout + BiGRU)"]
+    D --> E["2-Col Reading Order +\nPyTorch Neural KIE\n(Multi-Scale Char-CNN + 20D Layout +\nBiGRU + Multi-Head Self-Attention)"]
     E --> F["Pydantic JSON\n(seller, address, timestamp, total)"]
     F --> G["FastAPI (/extract, /health)\n& Streamlit UI"]
 ```
@@ -57,17 +56,17 @@ Dataset: [`domixi1989/vietnamese-receipts-mc-ocr-2021`](https://www.kaggle.com/d
 
 ### 1. Full 400-Receipt Held-Out Test Comparison: Raw vs Rule vs Trained PyTorch Neural KIE (`scripts/train_kie.py`)
 
-Custom **576K-parameter `ReceiptLineKIEModel`** (`src/kie_model.py`: Multi-scale Vietnamese Char 1D-CNN `k=3 & k=5` + 20D spatial/gap/lexical layout projection + 2-layer Bidirectional GRU) trained for 35 epochs on **RTX 3060 GPU** with `AdamW`, `LinearLR` warmup (5 epochs) + `CosineAnnealingWarmRestarts` (`SequentialLR`), mixed precision (`torch.amp.GradScaler`), gradient clipping (`max_norm=1.0`), class-weighted `CrossEntropyLoss` + label smoothing, and a 5-epoch augmentation cool-down phase:
+Custom **840K-parameter `ReceiptLineKIEModel`** (`src/kie_model.py`: Multi-scale Vietnamese Char 1D-CNN `k=3 & k=5` + 20D spatial/gap/lexical layout projection + 2-layer Bidirectional GRU + Residual 4-Head Self-Attention) trained for 35 epochs on **RTX 3060 GPU** with `AdamW`, `LinearLR` warmup (5 epochs) + `CosineAnnealingWarmRestarts` (`SequentialLR`), EMA weight tracking, mixed precision (`torch.amp.GradScaler`), gradient clipping (`max_norm=1.0`), class-weighted `CrossEntropyLoss` + label smoothing, and a 5-epoch augmentation cool-down phase:
 
 | Method (Full Held-Out Test, n = 400) | Macro F1 | Macro EM | Macro CER ↓ | Seller F1 | Address F1 | Timestamp F1 | Total F1 | Total CER ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `raw_ocr_baseline` (no preproc + naive regex) | 0.3071 | 0.1719 | 0.8737 | 0.0013 | 0.1678 | 0.6291 | 0.4300 | 0.4492 |
-| `rule_kie_no_preproc` (no preproc + 2D layout/rules) | 0.6374 | 0.4944 | 0.4618 | 0.3327 | 0.6101 | 0.8243 | 0.7825 | 0.1495 |
-| `rule_kie_preproc` (CLAHE + deskew + 2D layout/rules) | 0.6722 | 0.5256 | 0.4415 | 0.4570 | 0.6032 | **0.8287** | 0.8000 | 0.1390 |
-| **`neural_kie_preproc` (CLAHE + deskew + Trained PyTorch BiGRU)** | **0.7070** | **0.5475** | **0.4198** | **0.4874** | **0.6570** | 0.8262 | **0.8575** | **0.0988** |
+| `rule_kie_no_preproc` (no preproc + 2D layout/rules) | 0.6365 | 0.4969 | 0.4395 | 0.3328 | 0.6110 | 0.8197 | 0.7825 | 0.1485 |
+| `rule_kie_preproc` (CLAHE + deskew + 90°/180°/270° orient + 2-col rules) | 0.6975 | 0.5456 | 0.3382 | 0.4765 | 0.6305 | **0.8504** | 0.8325 | 0.1161 |
+| **`neural_kie_preproc` (Full Preproc + Trained PyTorch BiGRU-SelfAttn)** | **0.7358** | **0.5694** | **0.2912** | **0.5221** | **0.6883** | **0.8504** | **0.8825** | **0.0751** |
 
-- **Trained Neural KIE vs Rule KIE (n = 400 held-out):** Beats rule-based KIE on **every macro metric** (+0.0348 Macro F1, +0.0219 Macro EM, **-0.0217 Macro CER**), with **+0.0575 Total F1** (`Total CER` cut to **0.0988**), **+0.0538 Address F1** (`Address CER` cut `0.4655 -> 0.4174`), and **+0.0304 Seller F1**.
-- **Contiguous-span & outlier-capped decoding:** Capping box height outliers in 2D line grouping and filtering barcode/item rows and non-contiguous spans cut `Seller CER` from `1.86 -> 1.01` and overall `Macro CER` from `0.690 -> 0.420`.
+- **Trained Neural KIE vs Rule KIE (n = 400 held-out):** Beats rule-based KIE on **every macro metric** (+0.0383 Macro F1, +0.0238 Macro EM, **-0.0470 Macro CER**), with **+0.0500 Total F1** (`Total CER` cut to **0.0751**), **+0.0578 Address F1** (`Address CER` cut `0.3526 -> 0.3043`), and **+0.0456 Seller F1** (`Seller CER` cut `0.7501 -> 0.6516`).
+- **Key error-driven improvements:** Adding 0°/90°/180°/270° page orientation recovery (31 rotated receipts recovered across the dataset), 2-column header splitting (separating left-column logos like `VinCommerce` from right-column stacked addresses), outlier-capped row clustering, and residual Multi-Head Self-Attention lifted held-out Macro F1 from `0.6847 -> 0.7358` and cut Macro CER by **57.8% relative** (`0.6898 -> 0.2912`).
 
 ![Neural KIE Training Curves](results/kie_train_curves.png)
 ![Held-Out 400-Receipt Comparison](results/kie_comparison_400.png)

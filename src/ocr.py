@@ -128,6 +128,7 @@ class TextDetector:
     def __init__(self, backend='auto', use_gpu=False):
         self.use_gpu = use_gpu
         self.rapid_det = None
+        self.rapid_cls = None
         self.paddle_ocr = None
         self.backend = self._init_backend(backend)
 
@@ -136,7 +137,7 @@ class TextDetector:
             try:
                 from rapidocr_onnxruntime import RapidOCR
                 try:
-                    rapid = RapidOCR(use_cls=False, use_rec=False)
+                    rapid = RapidOCR(use_det=True, use_cls=True, use_rec=False)
                 except TypeError:
                     rapid = RapidOCR()
                 # rapidocr-onnxruntime >=1.4 renamed `text_detector` -> `text_det`
@@ -144,6 +145,7 @@ class TextDetector:
                 if det is None:
                     raise AttributeError("RapidOCR exposes neither 'text_det' nor 'text_detector'")
                 self.rapid_det = det
+                self.rapid_cls = getattr(rapid, 'text_cls', None) or getattr(rapid, 'text_classifier', None)
                 return 'paddle_onnx'
             except Exception as exc:
                 logger.warning("RapidOCR detector unavailable (%s); trying PaddleOCR/OpenCV fallback.", exc)
@@ -190,6 +192,66 @@ class TextDetector:
             return results
 
         return detect_lines_opencv(img)
+
+    def detect_and_orient(self, img):
+        """
+        Detect text boxes and automatically recover 90/180/270-degree rotated receipts:
+          1. If >=60% of boxes are vertical (h > 1.45*w), rotate 90 deg CW and re-detect.
+          2. Run RapidOCR's ONNX 0/180 angle classifier on up to 12 wide crops;
+             if majority are upside-down ('180' with score >= 0.80), rotate 180 deg and re-detect.
+        Returns (oriented_img, detected_boxes, rotation_deg).
+        """
+        rot_deg = 0
+        work = img
+        boxes = self.detect(work)
+        if len(boxes) < 3:
+            return work, boxes, 0
+
+        vertical = 0
+        horizontal = 0
+        for quad, _ in boxes:
+            xs = [pt[0] for pt in quad]
+            ys = [pt[1] for pt in quad]
+            bw = max(xs) - min(xs)
+            bh = max(ys) - min(ys)
+            if bh > bw * 1.45:
+                vertical += 1
+            elif bw > bh * 1.45:
+                horizontal += 1
+
+        if vertical >= 3 and vertical > horizontal * 1.5:
+            rot_deg = 90
+            work = cv2.rotate(work, cv2.ROTATE_90_CLOCKWISE)
+            boxes = self.detect(work)
+            if len(boxes) < 3:
+                return work, boxes, rot_deg
+
+        if self.rapid_cls is not None:
+            cand = []
+            for quad, _ in boxes:
+                xs = [pt[0] for pt in quad]
+                ys = [pt[1] for pt in quad]
+                bw, bh = max(xs) - min(xs), max(ys) - min(ys)
+                if bw > bh * 1.5 and bw >= 40 and bh >= 10:
+                    crop = crop_polygon(work, quad)
+                    if crop is not None:
+                        cand.append((bw, crop))
+            cand.sort(key=lambda item: item[0], reverse=True)
+            sample_crops = [crop for _, crop in cand[:12]]
+
+            if len(sample_crops) >= 3:
+                try:
+                    _, cls_res, _ = self.rapid_cls(sample_crops)
+                    votes_180 = sum(1 for lbl, sc in cls_res if str(lbl) == '180' and float(sc) >= 0.80)
+                    votes_0 = sum(1 for lbl, sc in cls_res if str(lbl) == '0' and float(sc) >= 0.80)
+                    if votes_180 >= 3 and votes_180 > votes_0 * 1.5:
+                        rot_deg = (rot_deg + 180) % 360
+                        work = cv2.rotate(work, cv2.ROTATE_180)
+                        boxes = self.detect(work)
+                except Exception as exc:
+                    logger.warning("Angle classifier skipped due to error: %s", exc)
+
+        return work, boxes, rot_deg
 
 
 class TextRecognizer:

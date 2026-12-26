@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import matplotlib
@@ -191,7 +192,13 @@ def collate_receipts(batch):
     return char_pad, feat_pad, label_pad
 
 
-def train_one_epoch(model, loader, criterion, optimizer, scaler):
+def update_ema(ema_model, model, decay=0.985):
+    with torch.no_grad():
+        for ema_p, p in zip(ema_model.parameters(), model.parameters()):
+            ema_p.data.mul_(decay).add_(p.data, alpha=1.0 - decay)
+
+
+def train_one_epoch(model, ema_model, loader, criterion, optimizer, scaler):
     model.train()
     total_loss = 0.0
 
@@ -210,6 +217,7 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler):
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         scaler.step(optimizer)
         scaler.update()
+        update_ema(ema_model, model)
 
         total_loss += loss.item()
     return total_loss / max(1, len(loader))
@@ -334,8 +342,9 @@ def main():
         generator=dl_gen,
     )
 
-    # 2. Initialize model, optimizer, AMP scaler & Warmup + CosineAnnealingWarmRestarts scheduler
+    # 2. Initialize model, EMA shadow model, optimizer, AMP scaler & Warmup + CosineAnnealingWarmRestarts scheduler
     model = ReceiptLineKIEModel().to(DEVICE)
+    ema_model = copy.deepcopy(model).eval()
     print(f"ReceiptLineKIEModel params: {sum(p.numel() for p in model.parameters()):,} | device: {DEVICE}", flush=True)
 
     criterion = nn.CrossEntropyLoss(
@@ -352,34 +361,41 @@ def main():
         optimizer, schedulers=[warmup_scheduler, cosine_scheduler], milestones=[WARMUP_EPOCHS]
     )
 
-    # 3. Training loop with cool-down phase on final epochs
+    # 3. Training loop with cool-down phase & EMA model selection on validation split
     train_losses, val_losses, val_f1s = [], [], []
     best_val_f1 = -1.0
 
     print("\nStarting PyTorch training on GPU...", flush=True)
     for epoch in range(EPOCHS):
         train_ds.heavy_aug = epoch < (EPOCHS - COOLDOWN_EPOCHS)
-        train_loss = train_one_epoch(model, train_loader, criterion, optimizer, scaler)
+        train_loss = train_one_epoch(model, ema_model, train_loader, criterion, optimizer, scaler)
         val_loss, val_metrics, _ = evaluate_neural_split(model, val_samples, criterion)
+        _, ema_metrics, _ = evaluate_neural_split(ema_model, val_samples, criterion)
 
         curr_lr = scheduler.get_last_lr()[0]
         scheduler.step()
 
-        val_f1 = val_metrics['macro_f1']
+        live_f1 = val_metrics['macro_f1']
+        ema_f1 = ema_metrics['macro_f1']
+        use_ema = ema_f1 > live_f1
+        best_ep_metrics = ema_metrics if use_ema else val_metrics
+        best_ep_f1 = best_ep_metrics['macro_f1']
+
         train_losses.append(train_loss)
         val_losses.append(val_loss)
-        val_f1s.append(val_f1)
+        val_f1s.append(best_ep_f1)
 
         print(
             f"Epoch {epoch + 1:02d}/{EPOCHS} | LR: {curr_lr:.6f} | "
             f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f} | "
-            f"Val Macro F1: {val_f1:.4f} (Seller: {val_metrics['seller_f1']:.4f}, Addr: {val_metrics['address_f1']:.4f})",
+            f"Val Macro F1: {best_ep_f1:.4f} ({'EMA' if use_ema else 'live'} | Seller: {best_ep_metrics['seller_f1']:.4f}, Addr: {best_ep_metrics['address_f1']:.4f})",
             flush=True,
         )
 
-        if val_f1 > best_val_f1:
-            best_val_f1 = val_f1
-            torch.save(model.state_dict(), KIE_PTH_PATH)
+        if best_ep_f1 > best_val_f1:
+            best_val_f1 = best_ep_f1
+            best_state = ema_model.state_dict() if use_ema else model.state_dict()
+            torch.save(best_state, KIE_PTH_PATH)
             print(f"--> Saved best checkpoint to {KIE_PTH_PATH} (Val F1={best_val_f1:.4f})", flush=True)
 
     plot_training_curves(train_losses, val_losses, val_f1s, os.path.join(RESULTS_DIR, 'kie_train_curves.png'))

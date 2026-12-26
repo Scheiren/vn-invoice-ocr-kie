@@ -121,18 +121,51 @@ def _box_position(bbox):
     xs = [pt[0] for pt in bbox]
     ys = [pt[1] for pt in bbox]
     x_left = min(xs)
+    x_right = max(xs)
     y_center = 0.5 * (min(ys) + max(ys))
     height = max(1.0, max(ys) - min(ys))
-    return x_left, y_center, height
+    return x_left, x_right, y_center, height
 
 
-def sort_boxes_reading_order(boxes: List[OCRBox]) -> List[List[OCRBox]]:
+def _split_row_columns(row_boxes: List[OCRBox], row_h: float) -> List[List[OCRBox]]:
+    """
+    Split a 2-column header row (e.g. left-column 'VinCommerce' logo beside right-column address)
+    when consecutive boxes have a wide horizontal gap (> 1.8 * row_h) and both sides are text columns
+    rather than a key-value label + standalone price.
+    """
+    if len(row_boxes) < 2:
+        return [row_boxes]
+
+    segments: List[List[OCRBox]] = [[row_boxes[0]]]
+    for box in row_boxes[1:]:
+        prev_box = segments[-1][-1]
+        _, prev_x2, _, _ = _box_position(prev_box.bbox)
+        cur_x1, _, _, _ = _box_position(box.bbox)
+        gap = cur_x1 - prev_x2
+
+        left_text = ' '.join(b.text.strip() for b in segments[-1])
+        right_text = box.text.strip()
+        left_alpha = sum(ch.isalpha() for ch in left_text)
+        right_alpha = sum(ch.isalpha() for ch in right_text)
+        right_nonspace = max(1, len(right_text.replace(' ', '')))
+        right_is_text_col = right_alpha >= 3 and (
+            parse_vnd_amount(right_text) is None or (right_alpha / right_nonspace) >= 0.45
+        )
+
+        if gap > 1.8 * row_h and left_alpha >= 3 and right_is_text_col:
+            segments.append([box])
+        else:
+            segments[-1].append(box)
+    return segments
+
+
+def sort_boxes_reading_order(boxes: List[OCRBox], split_header_columns: bool = True) -> List[List[OCRBox]]:
     """Group 2D OCR boxes into visual lines (top-to-bottom), then sort left-to-right."""
     items = []
     for box in boxes:
         if not box.text.strip():
             continue
-        x_left, y_center, height = _box_position(box.bbox)
+        x_left, _, y_center, height = _box_position(box.bbox)
         items.append((box, x_left, y_center, height))
 
     if not items:
@@ -168,11 +201,19 @@ def sort_boxes_reading_order(boxes: List[OCRBox]) -> List[List[OCRBox]]:
             row_eff_heights.append(eff_h)
 
     # Final top-to-bottom sort after running-mean row centers stabilize
-    indexed_rows = sorted(zip(row_y_centers, rows), key=lambda pair: pair[0])
+    indexed_rows = sorted(zip(row_y_centers, row_eff_heights, rows), key=lambda triple: triple[0])
+    min_y = indexed_rows[0][0]
+    max_y = indexed_rows[-1][0]
+    header_y_cutoff = min_y + 0.42 * max(1.0, max_y - min_y)
+
     ordered_rows = []
-    for _, row in indexed_rows:
+    for row_y, row_h, row in indexed_rows:
         row.sort(key=lambda item: item[1])
-        ordered_rows.append([box for box, _ in row])
+        sorted_boxes = [box for box, _ in row]
+        if split_header_columns and row_y <= header_y_cutoff and len(sorted_boxes) >= 2:
+            ordered_rows.extend(_split_row_columns(sorted_boxes, row_h))
+        else:
+            ordered_rows.append(sorted_boxes)
     return ordered_rows
 
 
@@ -182,7 +223,7 @@ def _build_visual_lines_from_rows(grouped_rows: List[List[OCRBox]]):
     for row in grouped_rows:
         text = ' '.join(box.text.strip() for box in row)
         avg_conf = round(sum(box.confidence for box in row) / len(row), 4)
-        avg_y = sum(_box_position(box.bbox)[1] for box in row) / len(row)
+        avg_y = sum(_box_position(box.bbox)[2] for box in row) / len(row)
         lines.append({'text': text, 'conf': avg_conf, 'y': avg_y})
     return lines
 
@@ -209,23 +250,43 @@ def clean_timestamp_match(raw_val: str) -> str:
     return val
 
 
+GIO_TIME_RE = re.compile(
+    r'gi[oờơ](?:\s*(?:v[aà]o|ra|in))?\s*[:.\-]?\s*(\d{1,2}[:.]\d{2}(?::\d{2})?)',
+    re.IGNORECASE,
+)
+
+
+def extract_timestamp_from_line(text: str):
+    """Extract normalized receipt date/time from a line, joining split 'Ngày ... Giờ: HH:MM' forms."""
+    for idx, pattern in enumerate(TIMESTAMP_PATTERNS):
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if not match:
+            continue
+        value = clean_timestamp_match(match.group(0))
+        # If only date matched, check whether a 'Giờ: HH:MM' time appears later on the same line
+        if ':' not in value and idx == len(TIMESTAMP_PATTERNS) - 1:
+            t_match = GIO_TIME_RE.search(text)
+            if t_match:
+                t_val = t_match.group(1).replace('.', ':')
+                value = f"{value} {t_val}"
+        return value
+    return None
+
+
 def find_timestamp(lines):
     """Find receipt date/time (prefers full date + time over date-only)."""
     best_score = None
     best_result = FieldResult()
 
     for line in lines:
-        for pattern in TIMESTAMP_PATTERNS:
-            match = re.search(pattern, line['text'], flags=re.IGNORECASE)
-            if not match:
-                continue
-            value = clean_timestamp_match(match.group(0))
-            has_time = 1 if ':' in value else 0
-            score = (has_time, line['conf'])
-            if best_score is None or score > best_score:
-                best_score = score
-                best_result = FieldResult(value=value, confidence=line['conf'], source_line=line['text'])
-            break
+        value = extract_timestamp_from_line(line['text'])
+        if not value:
+            continue
+        has_time = 1 if ':' in value else 0
+        score = (has_time, line['conf'])
+        if best_score is None or score > best_score:
+            best_score = score
+            best_result = FieldResult(value=value, confidence=line['conf'], source_line=line['text'])
 
     return best_result
 
