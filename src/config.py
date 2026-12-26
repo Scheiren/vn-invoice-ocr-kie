@@ -21,6 +21,7 @@ RESULTS_DIR = os.path.join(BASE_DIR, 'results')
 
 VIETOCR_ONNX_PATH = os.path.join(ONNX_DIR, 'vietocr_cnn.onnx')
 VIETOCR_CFG_PATH = os.path.join(WEIGHTS_DIR, 'vietocr_vgg_seq2seq.yml')
+VIETOCR_FINETUNED_PATH = os.path.join(WEIGHTS_DIR, 'vietocr_mcocr.pth')
 KIE_PTH_PATH = os.path.join(WEIGHTS_DIR, 'kie_line_classifier.pth')
 OCR_CACHE_PATH = os.path.join(MCOCR_DIR, 'ocr_cache.json')
 

@@ -10,3 +10,4 @@ cv*.pdf
 data/mcocr/
 weights/*
 !weights/kie_line_classifier.pth
+!weights/vietocr_mcocr.pth

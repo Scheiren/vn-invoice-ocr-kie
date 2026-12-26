@@ -33,19 +33,10 @@ E2E_RECEIPTS = 10
 
 
 def load_vietocr_cnn():
-    """Load real pretrained VietOCR (vgg_seq2seq) CNN feature extractor on CPU."""
-    from vietocr.tool.config import Cfg
-    from vietocr.tool.predictor import Predictor
+    """Load active VietOCR (fine-tuned MC-OCR checkpoint if present, else base vgg_seq2seq) CNN on CPU."""
+    from src.ocr import TextRecognizer
 
-    if os.path.exists(VIETOCR_CFG_PATH):
-        with open(VIETOCR_CFG_PATH, encoding='utf-8') as f:
-            cfg = Cfg(yaml.safe_load(f))
-    else:
-        cfg = Cfg.load_config_from_name('vgg_seq2seq')
-        cfg['cnn']['pretrained'] = False
-
-    cfg['device'] = 'cpu'
-    vgg = Predictor(cfg).model.cnn.model.cpu().eval()
+    vgg = TextRecognizer(backend='vietocr', device='cpu').vietocr.model.cnn.model.cpu().eval()
     export_mod = VietOCRCNNExport(vgg).eval()
     # Verify wrapper matches unmodified VietOCR Vgg.forward before exporting
     check_x = torch.randn(1, 3, REC_IMG_SIZE[0], REC_IMG_SIZE[1])

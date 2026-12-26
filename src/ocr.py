@@ -6,7 +6,7 @@ import torch
 import yaml
 from PIL import Image
 
-from src.config import DEVICE, VIETOCR_CFG_PATH, VIETOCR_ONNX_PATH
+from src.config import DEVICE, VIETOCR_CFG_PATH, VIETOCR_FINETUNED_PATH, VIETOCR_ONNX_PATH
 from src.preprocess import order_quad_points
 
 logger = logging.getLogger(__name__)
@@ -301,7 +301,15 @@ class TextRecognizer:
             cfg['cnn']['pretrained'] = False
 
         cfg['device'] = self.device
-        return Predictor(cfg)
+        predictor = Predictor(cfg)
+
+        if os.path.exists(VIETOCR_FINETUNED_PATH):
+            state = torch.load(VIETOCR_FINETUNED_PATH, map_location=self.device, weights_only=True)
+            fp32_state = {k: (v.float() if torch.is_floating_point(v) else v) for k, v in state.items()}
+            predictor.model.load_state_dict(fp32_state)
+            predictor.model.eval()
+
+        return predictor
 
     def recognize_batch(self, crops_bgr, batch_size=DEFAULT_REC_BATCH_SIZE):
         """Recognize a batch of BGR cropped text lines -> list of (text, confidence)."""

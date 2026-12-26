@@ -12,11 +12,9 @@ from src.kie import (
     MONEY_PATTERN,
     SELLER_NOISE,
     TIMESTAMP_PATTERNS,
-    TOTAL_EXCLUDE,
     TOTAL_STRONG,
     TOTAL_WEAK,
     WATERMARK_NOISE,
-    _build_visual_lines_from_rows,
     extract_timestamp_from_line,
     find_seller,
     find_timestamp,
@@ -29,13 +27,13 @@ from src.kie import (
 )
 from src.schemas import FieldResult, InvoiceFields
 
-# 5-class line-level KIE taxonomy
+# 5-class box/line-level KIE taxonomy
 KIE_LABELS = ['OTHER', 'SELLER', 'ADDRESS', 'TIMESTAMP', 'TOTAL']
 LABEL_TO_IDX = {name: i for i, name in enumerate(KIE_LABELS)}
 NUM_KIE_CLASSES = len(KIE_LABELS)
 
 MAX_CHAR_LEN = 64
-NUM_LAYOUT_FEATS = 20
+NUM_LAYOUT_FEATS = 26
 
 # Compact Vietnamese + ASCII character vocabulary (0 = padding, 1 = unknown)
 _CHARS = (
@@ -50,44 +48,85 @@ CHAR_VOCAB_SIZE = len(_CHARS) + 2
 
 
 def encode_line_chars(text, max_len=MAX_CHAR_LEN):
-    """Map characters in a visual line to fixed-length integer IDs."""
+    """Map characters in an OCR box/line to fixed-length integer IDs."""
     ids = [CHAR_TO_ID.get(ch, 1) for ch in text[:max_len]]
     if len(ids) < max_len:
         ids.extend([0] * (max_len - len(ids)))
     return ids
 
 
-def _line_bbox(boxes):
-    xs = [pt[0] for b in boxes for pt in b.bbox]
-    ys = [pt[1] for b in boxes for pt in b.bbox]
+def _item_bbox(box_group):
+    xs = [pt[0] for b in box_group for pt in b.bbox]
+    ys = [pt[1] for b in box_group for pt in b.bbox]
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def extract_receipt_tensors(visual_lines, grouped_boxes, img_w, img_h):
+def build_reading_order_box_items(ocr_boxes):
     """
-    Convert a receipt's reading-order visual lines into:
-      - char_ids:     np.ndarray (L, MAX_CHAR_LEN) int64
-      - layout_feats: np.ndarray (L, 20) float32
+    Order individual OCR boxes top-to-bottom by visual row, left-to-right within each row,
+    attaching row-level context so box-level KIE separates 2-column headers ('VinCommerce' | Address)
+    while retaining full horizontal row context ('Tổng tiền:' | '74,000').
     """
-    num_lines = len(visual_lines)
+    rows = sort_boxes_reading_order(ocr_boxes, split_header_columns=False)
+    items = []
+    groups = []
+    num_rows = len(rows)
+
+    for r_idx, row in enumerate(rows):
+        row_text = ' '.join(b.text.strip() for b in row if b.text.strip())
+        row_len = len(row)
+        for c_idx, box in enumerate(row):
+            x1, y1, x2, y2 = _item_bbox([box])
+            items.append({
+                'text': box.text.strip(),
+                'conf': float(box.confidence),
+                'y': 0.5 * (y1 + y2),
+                'row_idx': r_idx,
+                'num_rows': num_rows,
+                'col_idx': c_idx,
+                'row_len': row_len,
+                'row_text': row_text,
+                'rect': (x1, y1, x2, y2),
+            })
+            groups.append([box])
+
+    return items, groups, rows
+
+
+def extract_receipt_tensors(visual_items, grouped_boxes, img_w, img_h):
+    """
+    Convert reading-order OCR items (individual boxes or lines) into:
+      - char_ids:     np.ndarray (N, MAX_CHAR_LEN) int64
+      - layout_feats: np.ndarray (N, 26) float32
+    """
+    num_items = len(visual_items)
     w = float(max(1, img_w))
     h = float(max(1, img_h))
 
-    char_ids = np.zeros((num_lines, MAX_CHAR_LEN), dtype=np.int64)
-    layout_feats = np.zeros((num_lines, NUM_LAYOUT_FEATS), dtype=np.float32)
-    line_bboxes = [_line_bbox(row_boxes) for row_boxes in grouped_boxes]
+    char_ids = np.zeros((num_items, MAX_CHAR_LEN), dtype=np.int64)
+    layout_feats = np.zeros((num_items, NUM_LAYOUT_FEATS), dtype=np.float32)
+    bboxes = [_item_bbox(grp) for grp in grouped_boxes]
 
-    for i, (line, (x1, y1, x2, y2)) in enumerate(zip(visual_lines, line_bboxes)):
-        text = line['text']
+    for i, (item, (x1, y1, x2, y2)) in enumerate(zip(visual_items, bboxes)):
+        text = item['text']
         norm = strip_accents(text)
+        row_text = item.get('row_text', text)
+        row_norm = strip_accents(row_text)
+
+        row_idx = item.get('row_idx', i)
+        num_rows = max(1, item.get('num_rows', num_items))
+        col_idx = item.get('col_idx', 0)
+        row_len = max(1, item.get('row_len', 1))
 
         n_chars = max(1, len(text))
         n_alpha = sum(ch.isalpha() for ch in text)
         n_upper = sum(ch.isupper() for ch in text)
         n_digit = sum(ch.isdigit() for ch in text)
 
-        gap_prev = (y1 - line_bboxes[i - 1][3]) / h if i > 0 else 0.0
-        gap_next = (line_bboxes[i + 1][1] - y2) / h if i + 1 < num_lines else 0.0
+        dx_prev = (x1 - bboxes[i - 1][2]) / w if i > 0 else 0.0
+        dy_prev = (y1 - bboxes[i - 1][3]) / h if i > 0 else 0.0
+        dx_next = (bboxes[i + 1][0] - x2) / w if i + 1 < num_items else 0.0
+        dy_next = (bboxes[i + 1][1] - y2) / h if i + 1 < num_items else 0.0
 
         char_ids[i] = encode_line_chars(text)
         layout_feats[i] = [
@@ -95,34 +134,43 @@ def extract_receipt_tensors(visual_lines, grouped_boxes, img_w, img_h):
             min(1.5, y1 / h),
             min(1.5, x2 / w),
             min(1.5, y2 / h),
+            min(1.5, 0.5 * (x1 + x2) / w),
             min(1.5, (x2 - x1) / w),
             min(1.5, (y2 - y1) / h),
-            i / float(max(1, num_lines - 1)),
-            float(line['conf']),
-            min(1.5, len(text) / 60.0),
+            i / float(max(1, num_items - 1)),
+            row_idx / float(max(1, num_rows - 1)),
+            col_idx / float(max(1, row_len - 1)),
+            1.0 if row_len > 1 else 0.0,
+            float(item['conf']),
+            min(1.5, len(text) / 50.0),
+            n_alpha / float(n_chars),
             n_upper / float(max(1, n_alpha)),
             n_digit / float(n_chars),
             1.0 if MONEY_PATTERN.search(text) else 0.0,
-            1.0 if any(re.search(p, text, flags=re.IGNORECASE) for p in TIMESTAMP_PATTERNS) else 0.0,
+            1.0 if MONEY_PATTERN.search(row_text) else 0.0,
+            1.0 if any(re.search(p, row_text, flags=re.IGNORECASE) for p in TIMESTAMP_PATTERNS) else 0.0,
             1.0 if any(k in norm for k in ADDRESS_STRONG_KWS + ADDRESS_CITY_KWS) else 0.0,
             1.0 if any(k in norm for k in TOTAL_STRONG + TOTAL_WEAK) else 0.0,
-            1.0 if is_excluded_total_line(norm) else 0.0,
-            1.0 if is_item_or_barcode_line(text) else 0.0,
+            1.0 if any(k in row_norm for k in TOTAL_STRONG + TOTAL_WEAK) else 0.0,
+            1.0 if is_excluded_total_line(row_norm) else 0.0,
+            1.0 if (is_item_or_barcode_line(text) or is_item_or_barcode_line(row_text)) else 0.0,
             1.0 if any(k in norm for k in SELLER_NOISE) else 0.0,
-            float(np.clip(gap_prev * 10.0, -0.5, 2.0)),
-            float(np.clip(gap_next * 10.0, -0.5, 2.0)),
+            float(np.clip(dy_prev * 10.0, -1.0, 2.0)),
         ]
+        # Blend horizontal intra-row separation into multi-box flag safely
+        if row_len > 1:
+            layout_feats[i, 10] = float(np.clip(1.0 + max(dx_prev, dx_next), 0.5, 2.0))
+        _ = dy_next
 
     return char_ids, layout_feats
 
 
 class ReceiptLineKIEModel(nn.Module):
     """
-    PyTorch neural KIE line classifier combining:
-      1. Multi-scale character-level 1D CNN encoder (k=3 & k=5) over Vietnamese line text
-      2. 20D spatial layout, vertical gap & lexical feature projection
-      3. Receipt-level 2-layer Bidirectional GRU + Residual Multi-Head Self-Attention
-         so every line attends both sequentially and globally across the receipt
+    PyTorch neural KIE box/line classifier combining:
+      1. Multi-scale character-level 1D CNN encoder (k=3 & k=5) over Vietnamese text
+      2. 26D 2D-spatial, row-context, vertical-gap & lexical feature projection
+      3. Receipt-level 2-layer Bidirectional GRU + Residual 4-Head Self-Attention
     """
 
     def __init__(self, vocab_size=CHAR_VOCAB_SIZE, layout_dim=NUM_LAYOUT_FEATS, num_classes=NUM_KIE_CLASSES):
@@ -139,14 +187,14 @@ class ReceiptLineKIEModel(nn.Module):
             nn.ReLU(inplace=True),
         )
         self.layout_proj = nn.Sequential(
-            nn.Linear(layout_dim, 40),
-            nn.LayerNorm(40),
+            nn.Linear(layout_dim, 48),
+            nn.LayerNorm(48),
             nn.ReLU(inplace=True),
             nn.Dropout(0.15),
         )
-        # 48*2 (k3 max+avg) + 32*2 (k5 max+avg) = 160 char dims + 40 layout dims = 200
+        # 48*2 (k3 max+avg) + 32*2 (k5 max+avg) = 160 char dims + 48 layout dims = 208
         self.line_gru = nn.GRU(
-            input_size=160 + 40,
+            input_size=160 + 48,
             hidden_size=128,
             num_layers=2,
             bidirectional=True,
@@ -166,7 +214,6 @@ class ReceiptLineKIEModel(nn.Module):
         )
 
     def forward(self, char_ids, layout_feats):
-        # char_ids: (B, L, C) | layout_feats: (B, L, F)
         bsz, seq_len, char_len = char_ids.shape
         flat_chars = char_ids.view(bsz * seq_len, char_len)
 
@@ -178,15 +225,13 @@ class ReceiptLineKIEModel(nn.Module):
             dim=-1,
         ).view(bsz, seq_len, 160)
 
-        layout_vec = self.layout_proj(layout_feats)      # (B, L, 40)
+        layout_vec = self.layout_proj(layout_feats)      # (B, L, 48)
         fused = torch.cat([char_vec, layout_vec], dim=-1)
 
         seq_out, _ = self.line_gru(fused)                # (B, L, 256)
 
-        # Mask padded sequence positions cleanly during batched training
         pad_mask = (char_ids.sum(dim=-1) == 0) & (layout_feats.abs().sum(dim=-1) == 0)
         if pad_mask.any():
-            # Never mask all tokens in a row (guards against NaN softmax)
             all_masked = pad_mask.all(dim=-1)
             if all_masked.any():
                 pad_mask = pad_mask.clone()
@@ -200,55 +245,68 @@ class ReceiptLineKIEModel(nn.Module):
         return logits
 
 
-def _select_contiguous_span(idxs, probs, cls_idx, max_len=2, skip_idxs=None):
+def _select_row_coherent_items(cand_idxs, items, probs, cls_idx, max_items=3, max_row_gap=1):
     """
-    Pick the highest-scoring contiguous span (len <= max_len).
-    Optional `skip_idxs` lets multi-line right-column ADDRESS spans bridge over
-    an interleaved left-column SELLER box (e.g. VinCommerce 2-column headers).
+    Group candidate box indices that lie on the same or adjacent visual rows (row_gap <= max_row_gap),
+    returning the cluster with the highest summed class probability (capped at max_items).
+    Works identically on both box-level items (with 'row_idx') and legacy line-level dicts.
     """
-    if not idxs:
+    if not cand_idxs:
         return []
-    skip_set = set(skip_idxs or ())
-    best_span = [idxs[0]]
-    best_score = float(probs[idxs[0], cls_idx])
-    for pos, start_idx in enumerate(idxs):
-        span = [start_idx]
-        score = float(probs[start_idx, cls_idx])
+
+    clusters = [[cand_idxs[0]]]
+    for idx in cand_idxs[1:]:
+        prev = clusters[-1][-1]
+        r_prev = items[prev].get('row_idx', prev)
+        r_curr = items[idx].get('row_idx', idx)
+        if (r_curr - r_prev) <= max_row_gap:
+            clusters[-1].append(idx)
+        else:
+            clusters.append([idx])
+
+    best_cluster = []
+    best_score = -1.0
+    for cl in clusters:
+        trimmed = cl[:max_items]
+        score = sum(float(probs[i, cls_idx]) for i in trimmed)
         if score > best_score:
             best_score = score
-            best_span = list(span)
-        cur = start_idx
-        for nxt in idxs[pos + 1:]:
-            if len(span) >= max_len:
-                break
-            between = range(cur + 1, nxt)
-            if all(b in skip_set for b in between):
-                span.append(nxt)
-                cur = nxt
-                score += float(probs[nxt, cls_idx])
-                if score > best_score:
-                    best_score = score
-                    best_span = list(span)
-            else:
-                break
-    return best_span
+            best_cluster = trimmed
+    return best_cluster
 
 
-def decode_neural_predictions(visual_lines, probs):
+def decode_neural_predictions(visual_items, probs):
     """
-    Decode per-line class probabilities (L, 5) into structured InvoiceFields.
-    Guards against non-contiguous line merging, barcode/item rows, camera watermarks,
-    and low-confidence neural predictions (falling back cleanly to rule extractors).
+    Decode per-box (or per-line) class probabilities (N, 5) into structured InvoiceFields.
+    Separates 2-column headers cleanly at box granularity while enforcing row-coherent spans
+    and excluding barcode/item rows, camera watermarks, and cash-tendered rows.
     """
-    if not visual_lines:
+    if not visual_items:
         return InvoiceFields()
 
     pred_classes = probs.argmax(axis=-1)
-    num_lines = len(visual_lines)
+    num_items = len(visual_items)
+    total_rows = max((it.get('row_idx', idx) for idx, it in enumerate(visual_items)), default=0) + 1
 
-    def _is_clean_seller_line(idx: int) -> bool:
-        txt = visual_lines[idx]['text'].strip()
-        if len(txt) < 3 or sum(ch.isalpha() for ch in txt) < 2:
+    # Build deduplicated row lines for rule fallbacks
+    fallback_lines = []
+    seen_rows = set()
+    for idx, it in enumerate(visual_items):
+        r_idx = it.get('row_idx', idx)
+        if r_idx not in seen_rows:
+            seen_rows.add(r_idx)
+            fallback_lines.append({
+                'text': it.get('row_text', it['text']),
+                'conf': float(it['conf']),
+                'y': float(it['y']),
+            })
+
+    def _row_of(idx: int) -> int:
+        return visual_items[idx].get('row_idx', idx)
+
+    def _is_clean_seller_item(idx: int) -> bool:
+        txt = visual_items[idx]['text'].strip()
+        if len(txt) < 2 or sum(ch.isalpha() for ch in txt) < 2:
             return False
         if is_item_or_barcode_line(txt):
             return False
@@ -257,8 +315,8 @@ def decode_neural_predictions(visual_lines, probs):
             return False
         return True
 
-    def _is_clean_address_line(idx: int) -> bool:
-        txt = visual_lines[idx]['text'].strip()
+    def _is_clean_address_item(idx: int) -> bool:
+        txt = visual_items[idx]['text'].strip()
         norm = strip_accents(txt)
         if any(wm in norm for wm in WATERMARK_NOISE):
             return False
@@ -269,123 +327,129 @@ def decode_neural_predictions(visual_lines, probs):
             return False
         return len(txt) >= 3
 
-    # 1. SELLER: contiguous high-confidence top-header SELLER lines (excluding item/barcode/noise rows)
-    top_limit = min(num_lines, max(5, int(num_lines * 0.38)))
-    seller_candidates = [
-        i for i in range(top_limit)
-        if pred_classes[i] == LABEL_TO_IDX['SELLER']
-        and probs[i, LABEL_TO_IDX['SELLER']] >= 0.58
-        and _is_clean_seller_line(i)
+    # 1. SELLER: upper header rows (top 40% of rows), box-level so 2-col 'VinCommerce' is isolated cleanly
+    max_seller_row = max(4, int(total_rows * 0.40))
+    seller_cands = [
+        i for i in range(num_items)
+        if _row_of(i) <= max_seller_row
+        and pred_classes[i] == LABEL_TO_IDX['SELLER']
+        and probs[i, LABEL_TO_IDX['SELLER']] >= 0.48
+        and _is_clean_seller_item(i)
     ]
-    seller_idxs = _select_contiguous_span(seller_candidates, probs, LABEL_TO_IDX['SELLER'], max_len=2)
+    seller_idxs = _select_row_coherent_items(seller_cands, visual_items, probs, LABEL_TO_IDX['SELLER'], max_items=3, max_row_gap=1)
     seller_idx_set = set(seller_idxs)
 
-    # 2. ADDRESS: contiguous high-confidence ADDRESS lines in upper 65% (bridging interleaved 2-col SELLER box)
-    addr_limit = min(num_lines, max(6, int(num_lines * 0.65)))
-    addr_candidates = [
-        i for i in range(addr_limit)
+    # 2. ADDRESS: upper 65% of rows, excluding chosen SELLER boxes, bridging up to 4 address boxes
+    max_addr_row = max(6, int(total_rows * 0.65))
+    addr_cands = [
+        i for i in range(num_items)
         if i not in seller_idx_set
+        and _row_of(i) <= max_addr_row
         and pred_classes[i] == LABEL_TO_IDX['ADDRESS']
-        and probs[i, LABEL_TO_IDX['ADDRESS']] >= 0.55
-        and _is_clean_address_line(i)
+        and probs[i, LABEL_TO_IDX['ADDRESS']] >= 0.45
+        and _is_clean_address_item(i)
     ]
-    addr_idxs = _select_contiguous_span(
-        addr_candidates, probs, LABEL_TO_IDX['ADDRESS'], max_len=3, skip_idxs=seller_idx_set
-    )
+    addr_idxs = _select_row_coherent_items(addr_cands, visual_items, probs, LABEL_TO_IDX['ADDRESS'], max_items=4, max_row_gap=1)
     if not addr_idxs:
-        clean_addr = [i for i in range(addr_limit) if i not in seller_idx_set and _is_clean_address_line(i)]
+        clean_addr = [i for i in range(num_items) if i not in seller_idx_set and _row_of(i) <= max_addr_row and _is_clean_address_item(i)]
         if clean_addr:
-            best_i = max(clean_addr, key=lambda i: float(probs[i, LABEL_TO_IDX['ADDRESS']]))
-            addr_idxs = [best_i]
+            addr_idxs = [max(clean_addr, key=lambda i: float(probs[i, LABEL_TO_IDX['ADDRESS']]))]
         else:
-            addr_idxs = [int(np.argmax(probs[:addr_limit, LABEL_TO_IDX['ADDRESS']]))]
+            addr_idxs = [int(np.argmax(probs[:, LABEL_TO_IDX['ADDRESS']]))]
 
     addr_parts = []
     for i in addr_idxs:
-        cleaned = re.sub(
-            r'^(?:địa\s*ch[ỉi]?|dia\s*ch[i]?|đ/c|d/c|dc)\s*[:.\-]?\s*',
-            '',
-            visual_lines[i]['text'],
-            flags=re.IGNORECASE,
-        ).strip()
-        part = cleaned or visual_lines[i]['text'].strip()
+        raw_txt = visual_items[i]['text'].strip()
+        # Strip verbose 'Địa chỉ:' label when followed by address text, while keeping compact 'ĐC:' when part of box
+        cleaned = re.sub(r'^(?:địa\s*ch[ỉi]?|dia\s*ch[i]?)\s*[:.\-]\s*', '', raw_txt, flags=re.IGNORECASE).strip()
+        part = cleaned or raw_txt
         if part and part not in addr_parts:
             addr_parts.append(part)
     addr_conf = round(float(np.mean([probs[i, LABEL_TO_IDX['ADDRESS']] for i in addr_idxs])), 4)
     address_res = FieldResult(value=' '.join(addr_parts), confidence=addr_conf, source_line=' | '.join(addr_parts))
 
     if seller_idxs:
-        seller_parts = list(dict.fromkeys(visual_lines[i]['text'].strip() for i in seller_idxs))
+        seller_parts = list(dict.fromkeys(visual_items[i]['text'].strip() for i in seller_idxs))
         seller_conf = round(float(np.mean([probs[i, LABEL_TO_IDX['SELLER']] for i in seller_idxs])), 4)
         seller_res = FieldResult(value=' '.join(seller_parts), confidence=seller_conf, source_line=' | '.join(seller_parts))
     else:
-        clean_header = [i for i in range(top_limit) if _is_clean_seller_line(i)]
-        if clean_header:
-            best_i = max(clean_header, key=lambda i: float(probs[i, LABEL_TO_IDX['SELLER']]))
-            if float(probs[best_i, LABEL_TO_IDX['SELLER']]) >= 0.20:
-                txt = visual_lines[best_i]['text'].strip()
+        clean_hdr = [i for i in range(num_items) if _row_of(i) <= max_seller_row and _is_clean_seller_item(i)]
+        if clean_hdr:
+            best_i = max(clean_hdr, key=lambda i: float(probs[i, LABEL_TO_IDX['SELLER']]))
+            if float(probs[best_i, LABEL_TO_IDX['SELLER']]) >= 0.18:
+                txt = visual_items[best_i]['text'].strip()
                 seller_res = FieldResult(
                     value=txt,
                     confidence=round(float(probs[best_i, LABEL_TO_IDX['SELLER']]), 4),
                     source_line=txt,
                 )
             else:
-                seller_res = find_seller(visual_lines, address_res.source_line)
+                seller_res = find_seller(fallback_lines, address_res.source_line)
         else:
-            seller_res = find_seller(visual_lines, address_res.source_line)
+            seller_res = find_seller(fallback_lines, address_res.source_line)
 
-    # 3. TIMESTAMP: prefer full date+time among confident P(TIMESTAMP) lines (rule fallback)
+    # 3. TIMESTAMP: check box text first, then full row_text (joins split ['Ngày: 10/08/2020', '17:12'] boxes)
     ts_order = np.argsort(-probs[:, LABEL_TO_IDX['TIMESTAMP']])
     best_ts_score = None
     timestamp_res = FieldResult()
-    for i in ts_order[:4]:
+    for i in ts_order[:5]:
         idx = int(i)
         p_ts = float(probs[idx, LABEL_TO_IDX['TIMESTAMP']])
         if p_ts < 0.15:
             continue
-        line_txt = visual_lines[idx]['text']
-        val = extract_timestamp_from_line(line_txt)
+        box_txt = visual_items[idx]['text']
+        row_txt = visual_items[idx].get('row_text', box_txt)
+        val_box = extract_timestamp_from_line(box_txt)
+        val_row = extract_timestamp_from_line(row_txt)
+        # Prefer row_txt if it adds time (':') missing from single box
+        if val_row and ':' in val_row and (not val_box or ':' not in val_box):
+            val = val_row
+            src_txt = row_txt
+        else:
+            val = val_box or val_row
+            src_txt = box_txt if val_box else row_txt
         if val:
             has_time = 1 if ':' in val else 0
             score = (has_time, p_ts)
             if best_ts_score is None or score > best_ts_score:
                 best_ts_score = score
-                timestamp_res = FieldResult(
-                    value=val,
-                    confidence=round(p_ts, 4),
-                    source_line=line_txt,
-                )
+                timestamp_res = FieldResult(value=val, confidence=round(p_ts, 4), source_line=src_txt)
     if not timestamp_res.value:
-        timestamp_res = find_timestamp(visual_lines)
+        timestamp_res = find_timestamp(fallback_lines)
 
-    # 4. TOTAL: pick highest confident P(TOTAL) line with valid VND amount (excluding cash tendered; rule fallback)
+    # 4. TOTAL: check box text then row_text while rejecting cash-tendered rows via full row_text
     tot_order = np.argsort(-probs[:, LABEL_TO_IDX['TOTAL']])
     total_res, total_vnd = FieldResult(), None
-    for i in tot_order[:5]:
+    for i in tot_order[:6]:
         idx = int(i)
         p_tot = float(probs[idx, LABEL_TO_IDX['TOTAL']])
         if p_tot < 0.15:
             continue
-        line_txt = visual_lines[idx]['text']
-        norm = strip_accents(line_txt)
-        if is_excluded_total_line(norm):
+        box_txt = visual_items[idx]['text']
+        row_txt = visual_items[idx].get('row_text', box_txt)
+        if is_excluded_total_line(strip_accents(row_txt)):
             continue
-        parsed = parse_vnd_amount(line_txt)
-        src = line_txt
-        if parsed is None and idx + 1 < len(visual_lines):
-            parsed = parse_vnd_amount(visual_lines[idx + 1]['text'])
-            if parsed is not None:
-                src = f"{line_txt} | {visual_lines[idx + 1]['text']}"
+        parsed = parse_vnd_amount(box_txt)
+        src = box_txt
+        if parsed is None:
+            parsed = parse_vnd_amount(row_txt)
+            src = row_txt
+        if parsed is None:
+            cur_row = _row_of(idx)
+            for nxt_idx in range(idx + 1, min(num_items, idx + 4)):
+                if _row_of(nxt_idx) == cur_row + 1:
+                    nxt_row_txt = visual_items[nxt_idx].get('row_text', visual_items[nxt_idx]['text'])
+                    if not is_excluded_total_line(strip_accents(nxt_row_txt)):
+                        parsed = parse_vnd_amount(nxt_row_txt)
+                        if parsed is not None:
+                            src = f"{row_txt} | {nxt_row_txt}"
+                            break
         if parsed is not None:
             total_vnd, raw_str = parsed
-            total_res = FieldResult(
-                value=raw_str,
-                confidence=round(p_tot, 4),
-                source_line=src,
-            )
+            total_res = FieldResult(value=raw_str, confidence=round(p_tot, 4), source_line=src)
             break
     if total_vnd is None:
-        total_res, total_vnd = find_total(visual_lines)
+        total_res, total_vnd = find_total(fallback_lines)
 
     return InvoiceFields(
         seller=seller_res,
@@ -397,7 +461,7 @@ def decode_neural_predictions(visual_lines, probs):
 
 
 class NeuralKIEExtractor:
-    """Inference wrapper around trained PyTorch ReceiptLineKIEModel."""
+    """Inference wrapper around trained PyTorch ReceiptLineKIEModel (box-level with row context)."""
 
     def __init__(self, weights_path=KIE_PTH_PATH, device=DEVICE):
         self.device = device
@@ -409,19 +473,18 @@ class NeuralKIEExtractor:
         self.model.eval()
 
     def extract(self, ocr_boxes, img_w, img_h):
-        grouped = sort_boxes_reading_order(ocr_boxes)
-        visual_lines = _build_visual_lines_from_rows(grouped)
-        if not visual_lines:
+        box_items, box_groups, rows = build_reading_order_box_items(ocr_boxes)
+        if not box_items:
             return InvoiceFields(), []
 
-        char_ids, layout_feats = extract_receipt_tensors(visual_lines, grouped, img_w, img_h)
+        char_ids, layout_feats = extract_receipt_tensors(box_items, box_groups, img_w, img_h)
         char_t = torch.from_numpy(char_ids).unsqueeze(0).to(self.device)
         feat_t = torch.from_numpy(layout_feats).unsqueeze(0).to(self.device)
 
         with torch.no_grad():
-            logits = self.model(char_t, feat_t)[0]  # (L, 5)
+            logits = self.model(char_t, feat_t)[0]  # (N, 5)
             probs = torch.softmax(logits, dim=-1).cpu().numpy()
 
-        fields = decode_neural_predictions(visual_lines, probs)
-        raw_lines = [line['text'] for line in visual_lines]
+        fields = decode_neural_predictions(box_items, probs)
+        raw_lines = [' '.join(b.text.strip() for b in row) for row in rows]
         return fields, raw_lines
